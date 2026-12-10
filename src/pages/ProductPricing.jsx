@@ -1217,6 +1217,8 @@ export default function ProductPricing() {
                           const isImg = isImageCol(col);
                           const isStt = col.key === "stt" || col.id === "col_1" || col.label?.toLowerCase() === "stt";
                           const isCode = col.key === "code" || col.id === "col_2" || col.label?.toLowerCase().includes("mã");
+                          const isUnit = col.key === "unit" || col.id === "col_4" || col.label?.toLowerCase().includes("đvt");
+                          const isColor = col.key === "colors" || col.key === "color" || col.id === "col_5" || col.label?.toLowerCase().includes("màu");
                           const isPrice =
                             col.key?.toLowerCase().includes("price") ||
                             col.id === "col_6" ||
@@ -1225,6 +1227,19 @@ export default function ProductPricing() {
                             col.label?.toLowerCase().includes("giá") ||
                             col.label?.toLowerCase().includes("đơn giá");
                           const colWidth = col.width || (isStt ? "50px" : isCode ? "88px" : isImg ? "90px" : "130px");
+                          const thClass = isPrice
+                            ? "price-head highlight-head"
+                            : isStt
+                              ? "th-client-stt"
+                              : isCode
+                                ? "th-client-code"
+                                : isImg
+                                  ? "th-client-img"
+                                  : isUnit
+                                    ? "th-client-unit"
+                                    : isColor
+                                      ? "th-client-color"
+                                      : "th-client-desc";
 
                           return (
                             <th
@@ -1234,7 +1249,7 @@ export default function ProductPricing() {
                                 minWidth: isStt ? "45px" : isCode ? "75px" : isImg ? "80px" : "110px",
                                 textAlign: isStt || isCode || isImg ? "center" : isPrice ? "center" : "left"
                               }}
-                              className={isPrice ? "price-head highlight-head" : ""}
+                              className={thClass}
                             >
                               {col.label}
                             </th>
@@ -1263,6 +1278,7 @@ export default function ProductPricing() {
                                 col.label?.toLowerCase().includes("giá") ||
                                 col.label?.toLowerCase().includes("đơn giá");
                               const isUnit = col.key === "unit" || col.id === "col_4" || col.label?.toLowerCase().includes("đvt");
+                              const isColor = col.key === "colors" || col.key === "color" || col.id === "col_5" || col.label?.toLowerCase().includes("màu");
 
                               let cellVal = "";
                               if (row.rawGridCells && row.rawGridCells[col.id] !== undefined && row.rawGridCells[col.id] !== "") {
@@ -1279,6 +1295,8 @@ export default function ProductPricing() {
                                 cellVal = row.image || row.imageUrl || "";
                               } else if (isUnit) {
                                 cellVal = row.unit || "m2";
+                              } else if (isColor) {
+                                cellVal = row.colors || row.color || "—";
                               } else if (isPrice) {
                                 const priceCols = activeColumns.filter(
                                   (c) =>
@@ -1380,6 +1398,14 @@ export default function ProductPricing() {
                                 return (
                                   <td key={col.id || cIdx} className="cell-client-unit text-center">
                                     <span className="client-unit-text">{cellVal}</span>
+                                  </td>
+                                );
+                              }
+
+                              if (isColor) {
+                                return (
+                                  <td key={col.id || cIdx} className="cell-client-color">
+                                    <span className="client-color-text">{cellVal}</span>
                                   </td>
                                 );
                               }
@@ -1568,6 +1594,8 @@ export default function ProductPricing() {
                           const isImg = isImageCol(col);
                           const isStt = col.key === "stt" || col.id === "col_1" || col.label?.toLowerCase() === "stt";
                           const isCode = col.key === "code" || col.id === "col_2" || col.label?.toLowerCase().includes("mã");
+                          const isUnit = col.key === "unit" || col.id === "col_4" || col.label?.toLowerCase().includes("đvt");
+                          const isColor = col.key === "colors" || col.key === "color" || col.id === "col_5" || col.label?.toLowerCase().includes("màu");
                           const isPrice =
                             col.key?.toLowerCase().includes("price") ||
                             col.id === "col_6" ||
@@ -1576,6 +1604,19 @@ export default function ProductPricing() {
                             col.label?.toLowerCase().includes("giá") ||
                             col.label?.toLowerCase().includes("đơn giá");
                           const colWidth = col.width || (isStt ? "50px" : isCode ? "88px" : isImg ? "90px" : "130px");
+                          const thClass = isPrice
+                            ? "price-head highlight-head"
+                            : isStt
+                              ? "th-client-stt"
+                              : isCode
+                                ? "th-client-code"
+                                : isImg
+                                  ? "th-client-img"
+                                  : isUnit
+                                    ? "th-client-unit"
+                                    : isColor
+                                      ? "th-client-color"
+                                      : "th-client-desc";
 
                           return (
                             <th
@@ -1585,7 +1626,7 @@ export default function ProductPricing() {
                                 minWidth: isStt ? "45px" : isCode ? "75px" : isImg ? "80px" : "110px",
                                 textAlign: isStt || isCode || isImg ? "center" : isPrice ? "center" : "left"
                               }}
-                              className={isPrice ? "price-head highlight-head" : ""}
+                              className={thClass}
                             >
                               {col.label}
                             </th>
@@ -1614,6 +1655,7 @@ export default function ProductPricing() {
                                 col.label?.toLowerCase().includes("giá") ||
                                 col.label?.toLowerCase().includes("đơn giá");
                               const isUnit = col.key === "unit" || col.id === "col_4" || col.label?.toLowerCase().includes("đvt");
+                              const isColor = col.key === "colors" || col.key === "color" || col.id === "col_5" || col.label?.toLowerCase().includes("màu");
 
                               let cellVal = "";
                               if (row.rawGridCells && row.rawGridCells[col.id] !== undefined && row.rawGridCells[col.id] !== "") {
@@ -1630,6 +1672,8 @@ export default function ProductPricing() {
                                 cellVal = row.image || row.imageUrl || "";
                               } else if (isUnit) {
                                 cellVal = row.unit || "m2";
+                              } else if (isColor) {
+                                cellVal = row.colors || row.color || "—";
                               } else if (isPrice) {
                                 const priceCols = activeColumns.filter(
                                   (c) =>
@@ -1731,6 +1775,14 @@ export default function ProductPricing() {
                                 return (
                                   <td key={col.id || cIdx} className="cell-client-unit text-center">
                                     <span className="client-unit-text">{cellVal}</span>
+                                  </td>
+                                );
+                              }
+
+                              if (isColor) {
+                                return (
+                                  <td key={col.id || cIdx} className="cell-client-color">
+                                    <span className="client-color-text">{cellVal}</span>
                                   </td>
                                 );
                               }

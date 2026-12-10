@@ -573,6 +573,10 @@
   box-shadow: 0 15px 40px rgba(4, 60, 35, 0.08);
 }
 
+.form-card-title {
+  text-align: center;
+}
+
 .form-card-title span {
   font-size: 0.85rem;
   font-weight: 800;
@@ -658,6 +662,72 @@
   background: #b91c1c;
   transform: translateY(-3px) scale(1.02);
   box-shadow: 0 10px 25px rgba(220, 38, 38, 0.5);
+}
+
+/* Booking Success State */
+.booking-success-box {
+  background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%);
+  border: 1.5px solid #bbf7d0;
+  border-radius: 14px;
+  padding: 2.1rem 1.5rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.booking-success-icon {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: #dcfce7;
+  border: 2px solid #86efac;
+  color: #059669;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 18px rgba(5, 150, 105, 0.16);
+  margin-bottom: 0.25rem;
+}
+
+.booking-success-box h3 {
+  margin: 0;
+  font-size: 1.22rem;
+  font-weight: 850;
+  color: #043c23;
+  letter-spacing: 0.3px;
+}
+
+.booking-success-box p {
+  margin: 0 0 0.5rem 0;
+  font-size: 0.94rem;
+  color: #475569;
+  line-height: 1.55;
+  max-width: 420px;
+}
+
+.btn-booking-reset {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #043c23 0%, #07522f 100%);
+  color: #f5bd20;
+  border: 1.5px solid #043c23;
+  padding: 11px 26px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 0.88rem;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(4, 60, 35, 0.2);
+  transition: all 0.25s ease;
+}
+
+.btn-booking-reset:hover {
+  background: #07522f;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(4, 60, 35, 0.28);
 }
 
 /* --------------------------------------------------------------------------
@@ -897,7 +967,11 @@
     border-radius: 14px !important;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05) !important;
   }
-  .form-card-title span {
+  .form-card-title {
+  text-align: center;
+}
+
+.form-card-title span {
     font-size: 0.68rem !important;
     font-weight: 750 !important;
     letter-spacing: 0.4px !important;
@@ -979,6 +1053,31 @@
     font-weight: 800 !important;
     border-radius: 22px !important;
     justify-content: center !important;
+  }
+
+  .booking-success-box {
+    padding: 1.35rem 1rem !important;
+    border-radius: 12px !important;
+    gap: 0.55rem !important;
+  }
+  .booking-success-icon {
+    width: 54px !important;
+    height: 54px !important;
+  }
+  .booking-success-icon svg {
+    width: 28px !important;
+    height: 28px !important;
+  }
+  .booking-success-box h3 {
+    font-size: 1.02rem !important;
+  }
+  .booking-success-box p {
+    font-size: 0.83rem !important;
+    margin-bottom: 0.35rem !important;
+  }
+  .btn-booking-reset {
+    padding: 9px 20px !important;
+    font-size: 0.8rem !important;
   }
 
   /* 5. Modal Chi Tiết Dịch Vụ */

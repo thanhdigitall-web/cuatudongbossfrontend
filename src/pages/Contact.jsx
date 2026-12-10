@@ -30,7 +30,6 @@ const Contact = () => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -43,7 +42,6 @@ const Contact = () => {
         },
         body: JSON.stringify(formData)
       });
-
       const resData = await response.json();
       if (resData.success) {
         setSubmitted(true);
@@ -66,7 +64,6 @@ const Contact = () => {
       setLoading(false);
     }
   };
-
   return (
     <div className="contact-page">
       {/* 1. HERO BANNER */}
@@ -79,7 +76,6 @@ const Contact = () => {
           </RevealOnScroll>
         </div>
       </section>
-
       {/* 2. CONTACT INFO CARDS GRID */}
       <section className="contact-info-section">
         <div className="container">
@@ -100,13 +96,12 @@ const Contact = () => {
                   </div>
                 </div>
                 <a href="tel:0904678323" className="btn-contact-action gold-btn">
-                  <Phone size={14} /> 
+                  <Phone size={14} />
                   <span className="desktop-contact-text">Gọi ngay 0904.678.323</span>
                   <span className="mobile-contact-text">Gọi ngay</span>
                 </a>
               </div>
             </RevealOnScroll>
-
             <RevealOnScroll animation="fade-up" delay={150}>
               <div className="contact-info-card">
                 <div className="info-icon-box green">
@@ -130,7 +125,6 @@ const Contact = () => {
                 </a>
               </div>
             </RevealOnScroll>
-
             <RevealOnScroll animation="fade-up" delay={300}>
               <div className="contact-info-card">
                 <div className="info-icon-box green">
@@ -160,7 +154,6 @@ const Contact = () => {
           </div>
         </div>
       </section>
-
       {/* 3. CONTACT FORM & MAP SECTION */}
       <section className="contact-form-section">
         <div className="container">
@@ -169,85 +162,85 @@ const Contact = () => {
               <h2>GỬI YÊU CẦU BÁO GIÁ</h2>
               <p>Để lại thông tin, đội ngũ kỹ sư của BOSS sẽ liên hệ tư vấn và gửi báo giá chi tiết cho bạn.</p>
 
-            {submitted ? (
-              <div className="form-success-msg">
-                <CheckCircle2 size={42} />
-                <h4>Gửi thông tin thành công!</h4>
-                <p>Cảm ơn bạn đã liên hệ. Chuyên viên tư vấn BOSS sẽ gọi điện hỗ trợ bạn trong ít phút.</p>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="contact-form">
-                <div className="form-group">
-                  <label>Họ và tên *</label>
-                  <input 
-                    type="text" 
-                    name="fullName"
-                    placeholder="Nhập họ và tên của bạn..." 
-                    value={formData.fullName}
-                    onChange={handleChange}
-                    required 
-                  />
+              {submitted ? (
+                <div className="form-success-msg">
+                  <CheckCircle2 size={42} />
+                  <h4>Gửi thông tin thành công!</h4>
+                  <p>Cảm ơn bạn đã liên hệ. Chuyên viên tư vấn BOSS sẽ gọi điện hỗ trợ bạn trong ít phút.</p>
                 </div>
-                <div className="form-group">
-                  <label>Số điện thoại / Zalo *</label>
-                  <input 
-                    type="tel" 
-                    name="phone"
-                    placeholder="Nhập số điện thoại..." 
-                    value={formData.phone}
-                    onChange={handleChange}
-                    required 
-                  />
-                </div>
-                <div className="form-group">
-                  <label>Sản phẩm cần tư vấn</label>
-                  <select 
-                    name="productCategory"
-                    value={formData.productCategory}
-                    onChange={handleChange}
-                  >
-                    <option>Cửa cuốn khe thoáng / tấm liền BossDoor</option>
-                    <option>Cửa trượt tự động Kaba / Nabco</option>
-                    <option>Barrier & Cổng tự động</option>
-                    <option>Cửa nhôm kính cao cấp Xingfa</option>
-                    <option>Sản phẩm khác</option>
-                  </select>
-                </div>
-                <div className="form-group">
-                  <label>Nội dung yêu cầu</label>
-                  <textarea 
-                    rows="4" 
-                    name="message"
-                    placeholder="Mô tả chi tiết công trình, vị trí hoặc câu hỏi của bạn..."
-                    value={formData.message}
-                    onChange={handleChange}
-                  ></textarea>
-                </div>
-                <button type="submit" className="btn-submit-form" disabled={loading}>
-                  <Send size={18} /> {loading ? "ĐANG GỬI THÔNG TIN..." : "GỬI YÊU CẦU TƯ VẤN NGAY"}
-                </button>
-              </form>
-            )}
-          </RevealOnScroll>
+              ) : (
+                <form onSubmit={handleSubmit} className="contact-form">
+                  <div className="form-group">
+                    <label>Họ và tên *</label>
+                    <input
+                      type="text"
+                      name="fullName"
+                      placeholder="Nhập họ và tên của bạn..."
+                      value={formData.fullName}
+                      onChange={handleChange}
+                      required
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label>Số điện thoại / Zalo *</label>
+                    <input
+                      type="tel"
+                      name="phone"
+                      placeholder="Nhập số điện thoại..."
+                      value={formData.phone}
+                      onChange={handleChange}
+                      required
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label>Sản phẩm cần tư vấn</label>
+                    <select
+                      name="productCategory"
+                      value={formData.productCategory}
+                      onChange={handleChange}
+                    >
+                      <option>Cửa cuốn khe thoáng / tấm liền BossDoor</option>
+                      <option>Cửa trượt tự động Kaba / Nabco</option>
+                      <option>Barrier & Cổng tự động</option>
+                      <option>Cửa nhôm kính cao cấp Xingfa</option>
+                      <option>Sản phẩm khác</option>
+                    </select>
+                  </div>
+                  <div className="form-group">
+                    <label>Nội dung yêu cầu</label>
+                    <textarea
+                      rows="4"
+                      name="message"
+                      placeholder="Mô tả chi tiết công trình, vị trí hoặc câu hỏi của bạn..."
+                      value={formData.message}
+                      onChange={handleChange}
+                    ></textarea>
+                  </div>
+                  <button type="submit" className="btn-submit-form" disabled={loading}>
+                    <Send size={18} /> {loading ? "ĐANG GỬI THÔNG TIN..." : "GỬI YÊU CẦU TƯ VẤN NGAY"}
+                  </button>
+                </form>
+              )}
+            </RevealOnScroll>
 
-          <RevealOnScroll animation="fade-left" className="contact-map-box">
-            <h2>BẢN ĐỒ VỊ TRÍ</h2>
-            <div className="map-wrapper">
-              <iframe 
-                title="Bản đồ Showroom BOSS Đà Nẵng - 267 Tô Hiệu"
-                src="https://maps.google.com/maps?q=267+T%C3%B4+Hi%E1%BB%87u,+H%C3%B2a+Kh%C3%A1nh,+%C4%90%C3%A0+N%E1%BA%B5ng&t=&z=16&ie=UTF8&iwloc=&output=embed" 
-                width="100%" 
-                height="100%" 
-                style={{ border: 0 }} 
-                allowFullScreen
-                loading="lazy" 
-                referrerPolicy="no-referrer-when-downgrade">
-              </iframe>
-            </div>
-          </RevealOnScroll>
+            <RevealOnScroll animation="fade-left" className="contact-map-box">
+              <h2>BẢN ĐỒ VỊ TRÍ</h2>
+              <div className="map-wrapper">
+                <iframe
+                  title="Bản đồ Showroom BOSS Đà Nẵng - 267 Tô Hiệu"
+                  src="https://maps.google.com/maps?q=267+T%C3%B4+Hi%E1%BB%87u,+H%C3%B2a+Kh%C3%A1nh,+%C4%90%C3%A0+N%E1%BA%B5ng&t=&z=16&ie=UTF8&iwloc=&output=embed"
+                  width="100%"
+                  height="100%"
+                  style={{ border: 0 }}
+                  allowFullScreen
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade">
+                </iframe>
+              </div>
+            </RevealOnScroll>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
     </div>
   );
 };

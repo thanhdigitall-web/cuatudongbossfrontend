@@ -29,7 +29,6 @@ import {
   safeSaveToLocalStorage
 } from "../utils/reviewStorage";
 import "./Admin.css";
-
 const DEFAULT_SAMPLE_REVIEWS = [
   {
     id: 1,
@@ -48,7 +47,7 @@ const DEFAULT_SAMPLE_REVIEWS = [
   {
     id: 2,
     name: "Chị Trần Thị Lan",
-    email: "lan.tran@gmail.com",
+    email: "lan.123@gmail.com",
     role: "",
     avatar: "L",
     rating: 5,
@@ -96,7 +95,6 @@ const DEFAULT_SAMPLE_REVIEWS = [
     createdAt: "2026-11-06T08:00:00.000Z"
   }
 ];
-
 const SUBCATEGORIES = {
   cuacuon: [
     "Cửa cuốn khe thoáng Đức",
@@ -128,7 +126,6 @@ const SUBCATEGORIES = {
     "Cửa kính cường lực"
   ]
 };
-
 export default function Admin() {
   const { currentUser, logout, isAdmin } = useAuth();
 
@@ -136,12 +133,10 @@ export default function Admin() {
   if (!currentUser || currentUser.email?.toLowerCase().trim() !== "admin@boss.vn") {
     return <Navigate to="/" replace />;
   }
-
   const [activeTab, setActiveTab] = useState("contacts");
   const [productSubTab, setProductSubTab] = useState("list"); // "list" | "editor"
   const [editingArticleCode, setEditingArticleCode] = useState(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
   // Data states
   const [contacts, setContacts] = useState([]);
   const [products, setProducts] = useState([]);
@@ -151,7 +146,6 @@ export default function Admin() {
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
-
   // Search states
   const [productSearch, setProductSearch] = useState("");
   const [projectSearch, setProjectSearch] = useState("");
@@ -162,19 +156,15 @@ export default function Admin() {
   const [contactFilter, setContactFilter] = useState("all"); // "all" | "service" | "product"
   const [reviewRatingFilter, setReviewRatingFilter] = useState("all"); // "all" | "5" | "4" | "3" | "has_media"
   const [viewingReview, setViewingReview] = useState(null); // Modal chỉ xem chi tiết (không sửa)
-
   // Modals state
   const [showProductModal, setShowProductModal] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null); // null = add, object = edit
-
   const [showProjectForm, setShowProjectForm] = useState(false);
   const [editingProject, setEditingProject] = useState(null);
   const projectFormRef = useRef(null);
-
   const [showNewsForm, setShowNewsForm] = useState(false);
   const [editingNews, setEditingNews] = useState(null);
   const newsFormRef = useRef(null);
-
   const [showServiceForm, setShowServiceForm] = useState(false);
   const [editingService, setEditingService] = useState(null);
   const serviceFormRef = useRef(null);
@@ -217,7 +207,6 @@ export default function Admin() {
     content: "",
     author: "BOSS Đà Nẵng"
   };
-
   const initialServiceState = {
     title: "",
     date: new Date().toLocaleDateString("vi-VN"),
@@ -227,7 +216,6 @@ export default function Admin() {
     order: 0,
     phone: "0904.678.323"
   };
-
   const [productForm, setProductForm] = useState(initialProductState);
   const [isCustomSubCategory, setIsCustomSubCategory] = useState(false);
   const [projectForm, setProjectForm] = useState(initialProjectState);
@@ -271,19 +259,43 @@ export default function Admin() {
     return src;
   };
 
+  const getServiceKey = (s) => (s && (s._id || s.id) ? String(s._id || s.id) : "");
+
+  const isMongoObjectId = (val) => typeof val === "string" && /^[0-9a-fA-F]{24}$/.test(val);
+  const normalizeServiceList = (list) =>
+    (Array.isArray(list) ? list : [])
+      .filter((item) => item && typeof item === "object")
+      .map((item, idx) => ({
+        ...item,
+        _id: item._id || (item.id != null ? `default_svc_${item.id}` : `local_svc_${Date.now()}_${idx}`),
+      }));
+
+  const sortServicesByOrder = (list) =>
+    [...(Array.isArray(list) ? list : [])].sort(
+      (a, b) => (Number(a?.order) || 0) - (Number(b?.order) || 0)
+    );
+
+  const syncServicesState = (nextList) => {
+    const sorted = sortServicesByOrder(normalizeServiceList(nextList));
+    setServices(sorted);
+    localStorage.setItem("boss_admin_services", JSON.stringify(sorted));
+    window.dispatchEvent(new CustomEvent("boss_services_updated", { detail: sorted }));
+    return sorted;
+  };
+
   // Fetch all data from MongoDB Backend
   const fetchData = async () => {
     setLoading(true);
     try {
+      const backendBase = import.meta.env.VITE_API_URL || "";
       const [resC, resP, resPr, resN, resS, resR] = await Promise.all([
-        fetch(`${import.meta.env.VITE_API_URL}/api/contacts`).catch(() => null),
-        fetch(`${import.meta.env.VITE_API_URL}/api/products`).catch(() => null),
-        fetch(`${import.meta.env.VITE_API_URL}/api/projects`).catch(() => null),
-        fetch(`${import.meta.env.VITE_API_URL}/api/news`).catch(() => null),
-        fetch(`${import.meta.env.VITE_API_URL}/api/services`).catch(() => null),
-        fetch(`${import.meta.env.VITE_API_URL}/api/reviews`).catch(() => null)
+        fetch(`${backendBase}/api/contacts`).catch(() => null),
+        fetch(`${backendBase}/api/products`).catch(() => null),
+        fetch(`${backendBase}/api/projects`).catch(() => null),
+        fetch(`${backendBase}/api/news`).catch(() => null),
+        fetch(`${backendBase}/api/services`).catch(() => null),
+        fetch(`${backendBase}/api/reviews`).catch(() => null)
       ]);
-
       const dataC = resC && resC.ok ? await resC.json().catch(() => null) : null;
       const dataP = resP && resP.ok ? await resP.json().catch(() => null) : null;
       const dataPr = resPr && resPr.ok ? await resPr.json().catch(() => null) : null;
@@ -307,7 +319,6 @@ export default function Admin() {
           if (Array.isArray(parsed)) localProjects = parsed.filter(p => p && typeof p === 'object');
         }
       } catch (_) { }
-
       if (dataPr && dataPr.success && Array.isArray(dataPr.data) && dataPr.data.length > 0) {
         const validApi = dataPr.data.filter(p => p && typeof p === 'object');
         // Hợp nhất dữ liệu API với localStorage để luôn bảo lưu bài viết người dùng đã lưu
@@ -323,7 +334,6 @@ export default function Admin() {
             if (apiTitle && lpTitle && apiTitle === lpTitle) return true;
             return false;
           });
-
           if (localMatch) {
             return {
               ...apiP,
@@ -370,7 +380,6 @@ export default function Admin() {
           if (Array.isArray(parsed)) localNews = parsed.filter(n => n && typeof n === 'object');
         }
       } catch (_) { }
-
       if (dataN && dataN.success && Array.isArray(dataN.data) && dataN.data.length > 0) {
         const validApi = dataN.data.filter(n => n && typeof n === 'object');
         const mergedNews = validApi.map((apiN) => {
@@ -397,7 +406,6 @@ export default function Admin() {
           }
           return apiN;
         });
-
         localNews.forEach((ln) => {
           if (!ln) return;
           const lnId = String(ln._id || ln.id || '').trim();
@@ -412,7 +420,6 @@ export default function Admin() {
           });
           if (!exists) mergedNews.push(ln);
         });
-
         mergedNews.sort(sortByNewest);
         setNews(mergedNews);
         localStorage.setItem("boss_admin_news", JSON.stringify(mergedNews));
@@ -423,11 +430,22 @@ export default function Admin() {
         const sortedNews = [...dataN.data].sort(sortByNewest);
         setNews(sortedNews);
       }
-
       let loadedServices = [];
-      if (dataS && dataS.success && Array.isArray(dataS.data) && dataS.data.length > 0) {
-        loadedServices = dataS.data;
-      } else {
+      if (dataS && dataS.success && Array.isArray(dataS.data)) {
+        if (dataS.data.length > 0) {
+          loadedServices = dataS.data;
+        } else {
+          // Backend DB rỗng -> seed ngay và lấy lại danh sách có _id từ MongoDB
+          try {
+            const seedRes = await fetch(`${backendBase}/api/services/seed`, { method: "POST" });
+            const seedData = seedRes.ok ? await seedRes.json().catch(() => null) : null;
+            if (seedData && seedData.success && Array.isArray(seedData.data) && seedData.data.length > 0) {
+              loadedServices = seedData.data;
+            }
+          } catch (_) { }
+        }
+      }
+      if (loadedServices.length === 0) {
         const local = localStorage.getItem("boss_admin_services");
         if (local) {
           try {
@@ -441,10 +459,7 @@ export default function Admin() {
           loadedServices = DEFAULT_SAMPLE_SERVICES;
         }
       }
-      setServices(loadedServices);
-      localStorage.setItem("boss_admin_services", JSON.stringify(loadedServices));
-      window.dispatchEvent(new CustomEvent("boss_services_updated", { detail: loadedServices }));
-
+      syncServicesState(loadedServices);
       // Reviews: Hybrid IndexedDB + MongoDB backend + localStorage fallback với Smart Merge
       let loadedReviews = [];
       const idbReviews = await getReviewsFromIndexedDB().catch(() => []);
@@ -460,7 +475,6 @@ export default function Admin() {
           }
         }
       }
-
       if (dataR && dataR.success && Array.isArray(dataR.data) && dataR.data.length > 0) {
         const backendReviews = dataR.data.map(item => ({ ...item, id: item._id || item.id }));
         // Giữ lại các đánh giá mới của khách ở local/IndexedDB mà backend chưa có (chống ghi đè mất đánh giá mới)
@@ -474,14 +488,6 @@ export default function Admin() {
       setReviews(loadedReviews);
       saveReviewsToIndexedDB(loadedReviews);
       safeSaveToLocalStorage(loadedReviews);
-
-      // Auto-sync with backend if backend DB is empty
-      if (dataS && dataS.success && Array.isArray(dataS.data) && dataS.data.length === 0) {
-        try {
-          fetch(`${import.meta.env.VITE_API_URL}/api/services/seed`, { method: "POST" })
-            .catch(() => { });
-        } catch (_) { }
-      }
     } catch (err) {
       console.error("Admin Fetch Error:", err);
       showToast("❌ Lỗi khi kết nối máy chủ");
@@ -489,7 +495,6 @@ export default function Admin() {
       setLoading(false);
     }
   };
-
   useEffect(() => {
     document.body.classList.add("admin-mode");
     return () => {
@@ -499,7 +504,6 @@ export default function Admin() {
 
   useEffect(() => {
     fetchData();
-
     // Lắng nghe sự kiện đồng bộ đánh giá từ trang chủ (khi khách hàng gửi review mới)
     const handleSyncReviews = (e) => {
       if (e.detail && Array.isArray(e.detail)) {
@@ -530,7 +534,6 @@ export default function Admin() {
       showToast("❌ Lỗi khi cập nhật trạng thái");
     }
   };
-
   const handleDeleteContact = async (id) => {
     if (!window.confirm("Bạn có chắc chắn muốn xóa yêu cầu tư vấn này?")) return;
     try {
@@ -611,7 +614,7 @@ export default function Admin() {
           try {
             localStorage.setItem("boss_cached_products", JSON.stringify(updated));
             window.dispatchEvent(new CustomEvent("boss_products_updated", { detail: updated }));
-          } catch (e) {}
+          } catch (e) { }
           showToast("✨ Đã cập nhật thông tin sản phẩm thành công!");
         }
       } else {
@@ -628,7 +631,7 @@ export default function Admin() {
           try {
             localStorage.setItem("boss_cached_products", JSON.stringify(updated));
             window.dispatchEvent(new CustomEvent("boss_products_updated", { detail: updated }));
-          } catch (e) {}
+          } catch (e) { }
           showToast("🎉 Thêm sản phẩm mới thành công!");
         }
       }
@@ -672,7 +675,7 @@ export default function Admin() {
             try {
               localStorage.setItem("boss_cached_products", JSON.stringify(updated));
               window.dispatchEvent(new CustomEvent("boss_products_updated", { detail: updated }));
-            } catch (e) {}
+            } catch (e) { }
             return updated;
           });
           showToast("✨ Đã cập nhật thông tin sản phẩm thành công!");
@@ -692,7 +695,7 @@ export default function Admin() {
             try {
               localStorage.setItem("boss_cached_products", JSON.stringify(updated));
               window.dispatchEvent(new CustomEvent("boss_products_updated", { detail: updated }));
-            } catch (e) {}
+            } catch (e) { }
             return updated;
           });
           showToast("🎉 Thêm sản phẩm mới thành công!");
@@ -719,7 +722,7 @@ export default function Admin() {
         try {
           localStorage.setItem("boss_cached_products", JSON.stringify(updated));
           window.dispatchEvent(new CustomEvent("boss_products_updated", { detail: updated }));
-        } catch (e) {}
+        } catch (e) { }
         showToast("🗑️ Đã xóa sản phẩm thành công!");
       }
     } catch (err) {
@@ -1200,8 +1203,8 @@ export default function Admin() {
         shortSummary = plainText.length > 180 ? plainText.substring(0, 180) + "..." : plainText;
       }
 
-      const generatedSlug = newsForm.slug && newsForm.slug.trim() 
-        ? slugify(newsForm.slug.trim()) 
+      const generatedSlug = newsForm.slug && newsForm.slug.trim()
+        ? slugify(newsForm.slug.trim())
         : slugify(newsForm.title || "tin-tuc-boss");
 
       const tempId = editingNews ? (editingNews._id || editingNews.id) : `news-${Date.now()}`;
@@ -1461,19 +1464,29 @@ export default function Admin() {
   const [seedingServices, setSeedingServices] = useState(false);
 
   const handleSeedDefaultServices = async (silent = false) => {
-    if (!silent && !window.confirm("Bạn có muốn nạp 8 dịch vụ tiêu chuẩn vào hệ thống Admin không?")) return;
+    const shouldReset = !silent && services.length > 0;
+    if (
+      !silent &&
+      !window.confirm(
+        shouldReset
+          ? "Bạn có muốn khôi phục danh sách về đúng 8 dịch vụ mẫu chuẩn không? (Dữ liệu dịch vụ hiện tại sẽ được đặt lại theo 8 mẫu chuẩn)"
+          : "Bạn có muốn nạp 8 dịch vụ tiêu chuẩn vào hệ thống Admin không?"
+      )
+    ) {
+      return;
+    }
     setSeedingServices(true);
     try {
-      const backendBase = import.meta.env.VITE_API_URL || '';
-      let res = await fetch(`${backendBase}/api/services/seed`, { method: "POST" });
-      let data = await res.json().catch(() => null);
+      const backendBase = import.meta.env.VITE_API_URL || "";
+      const seedUrl = shouldReset
+        ? `${backendBase}/api/services/seed?reset=true`
+        : `${backendBase}/api/services/seed`;
+      const res = await fetch(seedUrl, { method: "POST" });
+      const data = await res.json().catch(() => null);
 
-      if (data && data.success && Array.isArray(data.data) && data.data.length > 0) {
-        setServices(data.data);
-        localStorage.setItem("boss_admin_services", JSON.stringify(data.data));
-        window.dispatchEvent(new CustomEvent("boss_services_updated", { detail: data.data }));
-        if (!silent) showToast("✨ Đã nạp thành công 8 dịch vụ vào hệ thống!");
-        setSeedingServices(false);
+      if (res.ok && data && data.success && Array.isArray(data.data) && data.data.length > 0) {
+        syncServicesState(data.data);
+        if (!silent) showToast("✨ Đã nạp thành công 8 dịch vụ mẫu chuẩn vào hệ thống!");
         return;
       }
 
@@ -1481,13 +1494,14 @@ export default function Admin() {
       const createdServices = [];
       for (const item of DEFAULT_SAMPLE_SERVICES) {
         try {
+          const { id, _id, ...cleanItem } = item;
           const postRes = await fetch(`${backendBase}/api/services`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(item)
+            body: JSON.stringify(cleanItem)
           });
-          const postData = await postRes.json();
-          if (postData.success && postData.data) {
+          const postData = await postRes.json().catch(() => null);
+          if (postRes.ok && postData?.success && postData.data) {
             createdServices.push(postData.data);
           }
         } catch (e) {
@@ -1496,24 +1510,16 @@ export default function Admin() {
       }
 
       if (createdServices.length > 0) {
-        setServices(createdServices);
-        localStorage.setItem("boss_admin_services", JSON.stringify(createdServices));
-        window.dispatchEvent(new CustomEvent("boss_services_updated", { detail: createdServices }));
+        syncServicesState(createdServices);
         if (!silent) showToast(`✨ Đã nạp ${createdServices.length} dịch vụ vào cơ sở dữ liệu!`);
       } else {
-        const localServices = DEFAULT_SAMPLE_SERVICES.map((s, idx) => ({ ...s, _id: `seed_${Date.now()}_${idx}` }));
-        setServices(localServices);
-        localStorage.setItem("boss_admin_services", JSON.stringify(localServices));
-        window.dispatchEvent(new CustomEvent("boss_services_updated", { detail: localServices }));
-        if (!silent) showToast("✨ Đã nạp 8 dịch vụ tiêu chuẩn vào Admin!");
+        syncServicesState(DEFAULT_SAMPLE_SERVICES);
+        if (!silent) showToast("✨ Đã nạp 8 dịch vụ tiêu chuẩn vào bộ nhớ cục bộ!");
       }
     } catch (err) {
       console.error("Seed services error:", err);
-      const localServices = DEFAULT_SAMPLE_SERVICES.map((s, idx) => ({ ...s, _id: `seed_${Date.now()}_${idx}` }));
-      setServices(localServices);
-      localStorage.setItem("boss_admin_services", JSON.stringify(localServices));
-      window.dispatchEvent(new CustomEvent("boss_services_updated", { detail: localServices }));
-      if (!silent) showToast("✨ Đã nạp 8 dịch vụ tiêu chuẩn vào Admin!");
+      syncServicesState(DEFAULT_SAMPLE_SERVICES);
+      if (!silent) showToast("✨ Đã nạp 8 dịch vụ tiêu chuẩn vào bộ nhớ cục bộ!");
     } finally {
       setSeedingServices(false);
     }
@@ -1521,87 +1527,145 @@ export default function Admin() {
 
   const handleServiceSubmit = async (e, directContent) => {
     if (e && e.preventDefault) e.preventDefault();
-    const finalForm = {
-      ...serviceForm,
-      content: typeof directContent === "string" ? directContent : serviceForm.content
+    const backendBase = import.meta.env.VITE_API_URL || "";
+    const { _id, id, __v, createdAt, updatedAt, ...restForm } = serviceForm;
+    const cleanPayload = {
+      ...restForm,
+      title: (restForm.title || "").trim(),
+      date: (restForm.date || "").trim() || new Date().toLocaleDateString("vi-VN"),
+      img: (restForm.img || "").trim() || "/service_repair_247.png",
+      desc: restForm.desc || "",
+      content: typeof directContent === "string" ? directContent : (restForm.content || ""),
+      order: Number.isFinite(Number(restForm.order)) ? Number(restForm.order) : 0,
+      phone: (restForm.phone || "").trim() || "0904.678.323"
     };
+
+    if (!cleanPayload.title) {
+      showToast("⚠️ Vui lòng nhập tiêu đề dịch vụ!");
+      return;
+    }
+
+    const editKey = editingService ? getServiceKey(editingService) : "";
+
     try {
-      let res, data;
       if (editingService) {
-        res = await fetch(`${import.meta.env.VITE_API_URL}/api/services/${editingService._id}`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(finalForm)
-        });
-        data = await res.json();
-        if (data.success) {
-          const updated = services.map(s => s._id === editingService._id ? data.data : s);
-          setServices(updated);
-          localStorage.setItem("boss_admin_services", JSON.stringify(updated));
-          window.dispatchEvent(new CustomEvent("boss_services_updated", { detail: updated }));
-          showToast("✨ Đã cập nhật dịch vụ thành công!");
+        let savedItem = null;
+
+        if (isMongoObjectId(editKey)) {
+          const res = await fetch(`${backendBase}/api/services/${editKey}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(cleanPayload)
+          });
+          const data = await res.json().catch(() => null);
+
+          if (res.ok && data?.success && data?.data) {
+            savedItem = data.data;
+          } else if (res.status === 404) {
+            // Bản ghi không còn trên MongoDB -> tạo mới trên backend để đồng bộ
+            const createRes = await fetch(`${backendBase}/api/services`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(cleanPayload)
+            });
+            const createData = await createRes.json().catch(() => null);
+            if (!createRes.ok || !createData?.success || !createData?.data) {
+              showToast(`❌ ${createData?.message || "Không thể lưu cập nhật dịch vụ"}`);
+              return;
+            }
+            savedItem = createData.data;
+          } else {
+            showToast(`❌ ${data?.message || "Lỗi khi cập nhật dịch vụ"}`);
+            return;
+          }
+        } else {
+          // Đang sửa bản ghi mẫu/local chưa có ObjectId -> đẩy lên backend tạo bản ghi thật
+          const createRes = await fetch(`${backendBase}/api/services`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(cleanPayload)
+          });
+          const createData = await createRes.json().catch(() => null);
+          if (!createRes.ok || !createData?.success || !createData?.data) {
+            showToast(`❌ ${createData?.message || "Không thể lưu dịch vụ lên máy chủ"}`);
+            return;
+          }
+          savedItem = createData.data;
         }
+
+        const updated = services.map((s) => (editKey && getServiceKey(s) === editKey ? savedItem : s));
+        syncServicesState(updated);
+        setShowServiceForm(false);
+        setEditingService(null);
+        showToast("✨ Đã cập nhật dịch vụ thành công!");
       } else {
-        res = await fetch(`${import.meta.env.VITE_API_URL}/api/services`, {
+        const res = await fetch(`${backendBase}/api/services`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(finalForm)
+          body: JSON.stringify(cleanPayload)
         });
-        data = await res.json();
-        if (data.success) {
-          const updated = [...services, data.data];
-          setServices(updated);
-          localStorage.setItem("boss_admin_services", JSON.stringify(updated));
-          window.dispatchEvent(new CustomEvent("boss_services_updated", { detail: updated }));
-          showToast("🎉 Thêm dịch vụ mới thành công!");
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data?.success || !data?.data) {
+          showToast(`❌ ${data?.message || "Không thể thêm dịch vụ mới"}`);
+          return;
         }
+        syncServicesState([...services, data.data]);
+        setShowServiceForm(false);
+        setEditingService(null);
+        showToast("🎉 Thêm dịch vụ mới thành công!");
       }
-
-      setShowServiceForm(false);
-      setEditingService(null);
     } catch (err) {
       console.error("Service Submit Error:", err);
-      // Fallback local save
+      // Fallback local save khi mất kết nối / lỗi mạng
       if (editingService) {
-        const updated = services.map(s => s._id === editingService._id ? { ...finalForm, _id: editingService._id } : s);
-        setServices(updated);
-        localStorage.setItem("boss_admin_services", JSON.stringify(updated));
-        window.dispatchEvent(new CustomEvent("boss_services_updated", { detail: updated }));
+        const fallbackId = editKey || `local_svc_${Date.now()}`;
+        const updated = services.map((s) =>
+          editKey && getServiceKey(s) === editKey
+            ? { ...cleanPayload, _id: fallbackId }
+            : s
+        );
+        syncServicesState(updated);
         setShowServiceForm(false);
         setEditingService(null);
-        showToast("✨ Đã lưu cập nhật dịch vụ vào hệ thống!");
+        showToast("⚠️ Không kết nối được máy chủ, đã lưu tạm cập nhật vào trình duyệt!");
       } else {
-        const newLocal = { ...finalForm, _id: `local_svc_${Date.now()}` };
-        const updated = [...services, newLocal];
-        setServices(updated);
-        localStorage.setItem("boss_admin_services", JSON.stringify(updated));
-        window.dispatchEvent(new CustomEvent("boss_services_updated", { detail: updated }));
+        const newLocal = { ...cleanPayload, _id: `local_svc_${Date.now()}` };
+        syncServicesState([...services, newLocal]);
         setShowServiceForm(false);
         setEditingService(null);
-        showToast("🎉 Đã lưu dịch vụ mới vào hệ thống!");
+        showToast("⚠️ Không kết nối được máy chủ, đã lưu tạm dịch vụ mới vào trình duyệt!");
       }
     }
   };
 
-  const handleDeleteService = async (id) => {
+  const handleDeleteService = async (serviceOrId) => {
+    const targetId = typeof serviceOrId === "object" && serviceOrId !== null
+      ? getServiceKey(serviceOrId)
+      : String(serviceOrId || "");
+    if (!targetId) {
+      showToast("❌ Không xác định được ID dịch vụ cần xóa!");
+      return;
+    }
     if (!window.confirm("Bạn có chắc chắn muốn xóa dịch vụ này khỏi hệ thống?")) return;
+
+    const backendBase = import.meta.env.VITE_API_URL || "";
     try {
-      const res = await fetch(`${import.meta.env.VITE_API_URL}/api/services/${id}`, { method: "DELETE" });
-      const data = await res.json();
-      if (data.success) {
-        const updated = services.filter(s => s._id !== id);
-        setServices(updated);
-        localStorage.setItem("boss_admin_services", JSON.stringify(updated));
-        window.dispatchEvent(new CustomEvent("boss_services_updated", { detail: updated }));
-        showToast("🗑️ Đã xóa dịch vụ thành công!");
+      if (isMongoObjectId(targetId)) {
+        const res = await fetch(`${backendBase}/api/services/${targetId}`, { method: "DELETE" });
+        const data = await res.json().catch(() => null);
+        if (!res.ok && res.status !== 404) {
+          showToast(`❌ ${data?.message || "Không thể xóa dịch vụ trên máy chủ"}`);
+          return;
+        }
       }
+      const updated = services.filter((s) => getServiceKey(s) !== targetId);
+      syncServicesState(updated);
+      showToast("🗑️ Đã xóa dịch vụ thành công!");
     } catch (err) {
       console.error("Delete service error:", err);
-      const updated = services.filter(s => s._id !== id);
-      setServices(updated);
-      localStorage.setItem("boss_admin_services", JSON.stringify(updated));
-      window.dispatchEvent(new CustomEvent("boss_services_updated", { detail: updated }));
-      showToast("🗑️ Đã xóa dịch vụ khỏi hệ thống!");
+      const updated = services.filter((s) => getServiceKey(s) !== targetId);
+      syncServicesState(updated);
+      showToast("⚠️ Không kết nối được máy chủ, đã xóa dịch vụ khỏi danh sách hiển thị!");
     }
   };
 
@@ -2668,8 +2732,8 @@ export default function Admin() {
                       className="admin-search-input"
                     />
                   </div>
-                  <button 
-                    className="btn-add-new" 
+                  <button
+                    className="btn-add-new"
                     onClick={showProjectForm && !editingProject ? () => { setShowProjectForm(false); setEditingProject(null); } : handleOpenAddProject}
                     style={showProjectForm && !editingProject ? { background: "rgba(239, 68, 68, 0.2)", color: "#f87171", border: "1px solid rgba(239, 68, 68, 0.4)" } : {}}
                   >
@@ -2704,8 +2768,8 @@ export default function Admin() {
                         )}
                       </h3>
                       <p className="inline-form-desc">
-                        {editingProject 
-                          ? "Cập nhật thông tin chi tiết, địa điểm và danh sách hình ảnh thực tế của công trình bên dưới." 
+                        {editingProject
+                          ? "Cập nhật thông tin chi tiết, địa điểm và danh sách hình ảnh thực tế của công trình bên dưới."
                           : "Nhập thông tin công trình, tải lên nhiều hình ảnh để hiển thị công trình thực tế trên website."}
                       </p>
                     </div>
@@ -2983,8 +3047,8 @@ export default function Admin() {
                     <RotateCcw size={14} className={seedingServices ? "spin" : ""} />
                     {seedingServices ? "Đang nạp..." : "Nạp 8 Dịch Vụ Mẫu"}
                   </button>
-                  <button 
-                    className="btn-add-new" 
+                  <button
+                    className="btn-add-new"
                     onClick={showServiceForm && !editingService ? () => { setShowServiceForm(false); setEditingService(null); } : handleOpenAddService}
                     style={showServiceForm && !editingService ? { background: "rgba(239, 68, 68, 0.2)", color: "#f87171", border: "1px solid rgba(239, 68, 68, 0.4)" } : {}}
                   >
@@ -3019,8 +3083,8 @@ export default function Admin() {
                         )}
                       </h3>
                       <p className="inline-form-desc">
-                        {editingService 
-                          ? "Cập nhật tiêu đề, mô tả và bài viết giới thiệu quy trình dịch vụ chi tiết bên dưới." 
+                        {editingService
+                          ? "Cập nhật tiêu đề, mô tả và bài viết giới thiệu quy trình dịch vụ chi tiết bên dưới."
                           : "Nhập thông tin dịch vụ, thứ tự ưu tiên và soạn bài viết giới thiệu dịch vụ chuyên nghiệp."}
                       </p>
                     </div>
@@ -3101,7 +3165,7 @@ export default function Admin() {
                             </button>
                             <button
                               className="btn-action-icon delete"
-                              onClick={() => handleDeleteService(s._id)}
+                              onClick={() => handleDeleteService(s)}
                               title="Xóa dịch vụ"
                             >
                               <Trash2 size={16} />
@@ -3228,139 +3292,139 @@ export default function Admin() {
               {/* BẢNG DESKTOP */}
               <div className="admin-table-scroll-wrapper">
                 <table className="admin-table">
-                <thead>
-                  <tr>
-                    <th style={{ width: "45px" }}>STT</th>
-                    <th style={{ width: "210px" }}>Khách Hàng</th>
-                    <th style={{ width: "115px" }}>Đánh Giá</th>
-                    <th style={{ width: "170px" }}>Khu Vực / Dự Án</th>
-                    <th>Nội Dung Nhận Xét</th>
-                    <th style={{ width: "120px" }}>Tệp Đính Kèm</th>
-                    <th style={{ width: "105px" }}>Ngày Gửi</th>
-                    <th style={{ width: "85px", textAlign: "center" }}>Hành Động</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredReviews.length > 0 ? (
-                    filteredReviews.map((item, idx) => (
-                      <tr key={item._id || item.id || idx}>
-                        <td>{idx + 1}</td>
-                        <td>
-                          <div className="admin-review-user-cell">
-                            <div
-                              className="admin-review-avatar"
-                              style={{ background: item.color || "#07522f" }}
-                            >
-                              {item.avatar || (item.name ? item.name[0].toUpperCase() : "K")}
-                            </div>
-                            <div className="admin-review-user-info">
-                              <strong>{item.name}</strong>
-                              {item.email && <span className="review-user-email">{item.email}</span>}
-                              {item.verified && (
-                                <span className="admin-verified-tag">
-                                  <BadgeCheck size={11} /> Xác thực
-                                </span>
-                              )}
-                            </div>
-                          </div>
-                        </td>
-                        <td>
-                          <div className="admin-star-rating-cell">
-                            <div className="admin-stars-row">
-                              {[...Array(Number(item.rating) || 5)].map((_, i) => (
-                                <Star key={i} size={13} fill="#f5bd20" color="#f5bd20" />
-                              ))}
-                            </div>
-                            <span className="rating-score-pill">{item.rating || 5}.0 ⭐</span>
-                          </div>
-                        </td>
-                        <td>
-                          <span className="admin-review-role">{item.role || "Khách hàng"}</span>
-                        </td>
-                        <td>
-                          <p className="admin-review-text-preview" title={item.text}>
-                            “{item.text}”
-                          </p>
-                        </td>
-                        <td>
-                          {(() => {
-                            const revVid = item.videoUrl || (item.mediaType === "video" ? item.mediaUrl : null);
-                            const revImgs = Array.isArray(item.images) && item.images.length > 0
-                              ? item.images
-                              : (item.mediaType === "image" && item.mediaUrl ? [item.mediaUrl] : []);
-
-                            if (!revVid && revImgs.length === 0) {
-                              return <span className="no-media-text">-</span>;
-                            }
-
-                            return (
+                  <thead>
+                    <tr>
+                      <th style={{ width: "45px" }}>STT</th>
+                      <th style={{ width: "210px" }}>Khách Hàng</th>
+                      <th style={{ width: "115px" }}>Đánh Giá</th>
+                      <th style={{ width: "170px" }}>Khu Vực / Dự Án</th>
+                      <th>Nội Dung Nhận Xét</th>
+                      <th style={{ width: "120px" }}>Tệp Đính Kèm</th>
+                      <th style={{ width: "105px" }}>Ngày Gửi</th>
+                      <th style={{ width: "85px", textAlign: "center" }}>Hành Động</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredReviews.length > 0 ? (
+                      filteredReviews.map((item, idx) => (
+                        <tr key={item._id || item.id || idx}>
+                          <td>{idx + 1}</td>
+                          <td>
+                            <div className="admin-review-user-cell">
                               <div
-                                style={{ display: "inline-flex", alignItems: "center", gap: "6px", cursor: "pointer" }}
-                                onClick={() => setViewingReview(item)}
-                                title="Bấm để xem chi tiết video và ảnh"
+                                className="admin-review-avatar"
+                                style={{ background: item.color || "#07522f" }}
                               >
-                                {revVid && (
-                                  <button
-                                    type="button"
-                                    className="admin-media-thumb-btn"
-                                    style={{ padding: "3px 8px" }}
-                                  >
-                                    <VideoIcon size={12} /> Video
-                                  </button>
-                                )}
-                                {revImgs.length > 0 && (
-                                  <div className="admin-review-thumb-wrap">
-                                    <img src={revImgs[0]} alt="Ảnh thực tế" />
-                                    {revImgs.length > 1 && (
-                                      <span className="thumb-zoom-badge" style={{ fontSize: "9px", padding: "1px 3px" }}>
-                                        +{revImgs.length}
-                                      </span>
-                                    )}
-                                  </div>
+                                {item.avatar || (item.name ? item.name[0].toUpperCase() : "K")}
+                              </div>
+                              <div className="admin-review-user-info">
+                                <strong>{item.name}</strong>
+                                {item.email && <span className="review-user-email">{item.email}</span>}
+                                {item.verified && (
+                                  <span className="admin-verified-tag">
+                                    <BadgeCheck size={11} /> Xác thực
+                                  </span>
                                 )}
                               </div>
-                            );
-                          })()}
-                        </td>
-                        <td>
-                          <span className="admin-date-badge">
-                            {item.createdAt ? new Date(item.createdAt).toLocaleDateString("vi-VN") : "Mới đây"}
-                          </span>
-                        </td>
-                        <td style={{ textAlign: "center" }}>
-                          <div className="admin-actions-cell" style={{ justifyContent: "center" }}>
-                            {/* Nút Xem chi tiết */}
-                            <button
-                              type="button"
-                              className="btn-action-icon view"
-                              onClick={() => setViewingReview(item)}
-                              title="Xem chi tiết đầy đủ"
-                            >
-                              <Eye size={16} />
-                            </button>
-                            {/* CHỈ CÓ NÚT XÓA - KHÔNG CÓ NÚT SỬA */}
-                            <button
-                              type="button"
-                              className="btn-action-icon delete"
-                              onClick={() => handleDeleteReview(item._id || item.id)}
-                              title="Xóa đánh giá này khỏi hệ thống"
-                            >
-                              <Trash2 size={16} />
-                            </button>
-                          </div>
+                            </div>
+                          </td>
+                          <td>
+                            <div className="admin-star-rating-cell">
+                              <div className="admin-stars-row">
+                                {[...Array(Number(item.rating) || 5)].map((_, i) => (
+                                  <Star key={i} size={13} fill="#f5bd20" color="#f5bd20" />
+                                ))}
+                              </div>
+                              <span className="rating-score-pill">{item.rating || 5}.0 ⭐</span>
+                            </div>
+                          </td>
+                          <td>
+                            <span className="admin-review-role">{item.role || "Khách hàng"}</span>
+                          </td>
+                          <td>
+                            <p className="admin-review-text-preview" title={item.text}>
+                              “{item.text}”
+                            </p>
+                          </td>
+                          <td>
+                            {(() => {
+                              const revVid = item.videoUrl || (item.mediaType === "video" ? item.mediaUrl : null);
+                              const revImgs = Array.isArray(item.images) && item.images.length > 0
+                                ? item.images
+                                : (item.mediaType === "image" && item.mediaUrl ? [item.mediaUrl] : []);
+
+                              if (!revVid && revImgs.length === 0) {
+                                return <span className="no-media-text">-</span>;
+                              }
+
+                              return (
+                                <div
+                                  style={{ display: "inline-flex", alignItems: "center", gap: "6px", cursor: "pointer" }}
+                                  onClick={() => setViewingReview(item)}
+                                  title="Bấm để xem chi tiết video và ảnh"
+                                >
+                                  {revVid && (
+                                    <button
+                                      type="button"
+                                      className="admin-media-thumb-btn"
+                                      style={{ padding: "3px 8px" }}
+                                    >
+                                      <VideoIcon size={12} /> Video
+                                    </button>
+                                  )}
+                                  {revImgs.length > 0 && (
+                                    <div className="admin-review-thumb-wrap">
+                                      <img src={revImgs[0]} alt="Ảnh thực tế" />
+                                      {revImgs.length > 1 && (
+                                        <span className="thumb-zoom-badge" style={{ fontSize: "9px", padding: "1px 3px" }}>
+                                          +{revImgs.length}
+                                        </span>
+                                      )}
+                                    </div>
+                                  )}
+                                </div>
+                              );
+                            })()}
+                          </td>
+                          <td>
+                            <span className="admin-date-badge">
+                              {item.createdAt ? new Date(item.createdAt).toLocaleDateString("vi-VN") : "Mới đây"}
+                            </span>
+                          </td>
+                          <td style={{ textAlign: "center" }}>
+                            <div className="admin-actions-cell" style={{ justifyContent: "center" }}>
+                              {/* Nút Xem chi tiết */}
+                              <button
+                                type="button"
+                                className="btn-action-icon view"
+                                onClick={() => setViewingReview(item)}
+                                title="Xem chi tiết đầy đủ"
+                              >
+                                <Eye size={16} />
+                              </button>
+                              {/* CHỈ CÓ NÚT XÓA - KHÔNG CÓ NÚT SỬA */}
+                              <button
+                                type="button"
+                                className="btn-action-icon delete"
+                                onClick={() => handleDeleteReview(item._id || item.id)}
+                                title="Xóa đánh giá này khỏi hệ thống"
+                              >
+                                <Trash2 size={16} />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))
+                    ) : (
+                      <tr>
+                        <td colSpan="8" style={{ textAlign: "center", padding: "3rem 1.5rem" }}>
+                          <Star size={36} style={{ color: "#64748b", margin: "0 auto 10px", display: "block" }} />
+                          <h4 style={{ color: "#94a3b8" }}>Không tìm thấy đánh giá nào phù hợp</h4>
                         </td>
                       </tr>
-                    ))
-                  ) : (
-                    <tr>
-                      <td colSpan="8" style={{ textAlign: "center", padding: "3rem 1.5rem" }}>
-                        <Star size={36} style={{ color: "#64748b", margin: "0 auto 10px", display: "block" }} />
-                        <h4 style={{ color: "#94a3b8" }}>Không tìm thấy đánh giá nào phù hợp</h4>
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
+                    )}
+                  </tbody>
+                </table>
               </div>
 
               {/* DANH SÁCH THẺ MOBILE */}

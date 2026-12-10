@@ -1089,7 +1089,8 @@ export default function AdminServiceArticleEditor({
             </button>
           </div>
 
-          {/* THANH CÔNG CỤ SOẠN THẢO (TOOLBAR) */}
+          {/* THANH CÔNG CỤ SOẠN THẢO CỐ ĐỊNH KHI CUỘN (STICKY TOOLBAR) */}
+          <div className="service-toolbar-sticky-wrap">
           <div className="article-toolbar">
             <div className="toolbar-group">
               <button
@@ -1639,6 +1640,7 @@ export default function AdminServiceArticleEditor({
               </div>
             </div>
           )}
+          </div>
 
           {/* ================= KHUNG NỘI DUNG CHÍNH (EDITOR SHEET) ================= */}
           <div

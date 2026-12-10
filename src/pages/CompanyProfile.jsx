@@ -1,10 +1,10 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { 
-  Phone, 
+import {
+  Phone,
   Mail,
   MapPin,
-  Clock, 
+  Clock,
   CheckCircle2,
   Calendar,
   ChevronDown,
@@ -34,13 +34,11 @@ export default function CompanyProfile() {
           <span className="sep">/</span>
           <span className="current">Hồ sơ năng lực</span>
         </nav>
-
         {/* MAIN ARTICLE HEADER */}
         <header className="profile-article-header">
           <h1 className="profile-article-title">
             Hồ Sơ Năng Lực Công Ty TNHH MTV TM & DV BOSS Đà Nẵng
           </h1>
-
           <div className="profile-meta-row">
             <span className="meta-item">
               <Calendar size={14} /> Cập nhật: 2026
@@ -53,27 +51,24 @@ export default function CompanyProfile() {
             </span>
           </div>
         </header>
-
         {/* INTRO PARAGRAPH */}
         <div className="profile-intro-content">
           <p>
-            <strong>Công ty TNHH MTV TM&DV BOSS ĐÀ NẴNG</strong>, mang thương hiệu <strong>BossDoor Đà Nẵng</strong>, 
-            là đơn vị uy tín hàng đầu tại khu vực miền Trung chuyên phân phối, gia công và thi công trọn gói các hạng mục 
-            <strong> Cửa cuốn công nghệ Đức - Úc, Cửa kéo Đài Loan, Cổng tự động nhập khẩu Châu Âu, Giếng trời thông minh và Nhôm kính cao cấp</strong>. 
+            <strong>Công ty TNHH MTV TM&DV BOSS ĐÀ NẴNG</strong>, mang thương hiệu <strong>BossDoor Đà Nẵng</strong>,
+            là đơn vị uy tín hàng đầu tại khu vực miền Trung chuyên phân phối, gia công và thi công trọn gói các hạng mục
+            <strong> Cửa cuốn công nghệ Đức - Úc, Cửa kéo Đài Loan, Cổng tự động nhập khẩu Châu Âu, Giếng trời thông minh và Nhôm kính cao cấp</strong>.
             Bắt đầu hoạt động từ năm 2017, công ty đã có gần 10 năm kinh nghiệm thi công hàng trăm công trình dân dụng, biệt thự cao cấp và các đại dự án công nghiệp trọng điểm.
           </p>
-
           <p>
-            Dưới sự điều hành của <strong>Ông Hoàng Nhật Quỳnh – CEO BossDoor Đà Nẵng</strong>, công ty luôn giữ vững phương châm 
-            <em> "Uy tín hàng đầu – Chất lượng đảm bảo – An toàn tuyệt đối"</em>, không ngừng học hỏi và đổi mới công nghệ để cung cấp 
+            Dưới sự điều hành của <strong>Ông Hoàng Nhật Quỳnh – CEO BossDoor Đà Nẵng</strong>, công ty luôn giữ vững phương châm
+            <em> "Uy tín hàng đầu – Chất lượng đảm bảo – An toàn tuyệt đối"</em>, không ngừng học hỏi và đổi mới công nghệ để cung cấp
             giải pháp bảo vệ không gian sống hoàn hảo nhất theo đúng tiêu chuẩn kỹ thuật của từng chủ đầu tư và đối tác.
           </p>
-
           {/* FIGURE ẢNH CHÂN DUNG CEO HOÀNG NHẬT QUỲNH */}
           <figure className="profile-caption-figure">
-            <img 
-              src="/profile_assets/ong-hoang-nhat-quynh-ceo-bossdoordanang.jpg" 
-              alt="Ông Hoàng Nhật Quỳnh – CEO BossDoor Đà Nẵng" 
+            <img
+              src="/profile_assets/ong-hoang-nhat-quynh-ceo-bossdoordanang.jpg"
+              alt="Ông Hoàng Nhật Quỳnh – CEO BossDoor Đà Nẵng"
               className="figure-img"
             />
             <figcaption className="figure-caption-text">
@@ -125,10 +120,10 @@ export default function CompanyProfile() {
                 <tr>
                   <td className="col-prop">Hồ sơ năng lực</td>
                   <td className="col-val">
-                    <a 
-                      href={GOOGLE_DRIVE_DOWNLOAD_URL} 
-                      target="_blank" 
-                      rel="noopener noreferrer" 
+                    <a
+                      href={GOOGLE_DRIVE_DOWNLOAD_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
                       className="text-link-blue font-bold"
                     >
                       Xem hồ sơ năng lực (Bản PDF gốc)
@@ -181,8 +176,8 @@ export default function CompanyProfile() {
           <section className="profile-article-section" id="2-qua-trinh-cong-tac">
             <h2>2. Quá trình học tập & công tác</h2>
             <p>
-              Hoàng Nhật Quỳnh – CEO của BossDoor Đà Nẵng, là một nhà lãnh đạo trẻ tràn đầy nhiệt huyết và quyết đoán. 
-              Anh không ngừng nỗ lực học hỏi và tiến bước từ vai trò của một chuyên viên kinh doanh lên thành một doanh nhân sáng tạo. 
+              Hoàng Nhật Quỳnh – CEO của BossDoor Đà Nẵng, là một nhà lãnh đạo trẻ tràn đầy nhiệt huyết và quyết đoán.
+              Anh không ngừng nỗ lực học hỏi và tiến bước từ vai trò của một chuyên viên kinh doanh lên thành một doanh nhân sáng tạo.
               Đóng góp của anh không chỉ giúp xây dựng và phát triển công ty mà còn góp phần vào sự an tâm, an toàn của cộng đồng và ngành cửa, cổng tự động tại miền Trung.
             </p>
 
@@ -203,22 +198,22 @@ export default function CompanyProfile() {
             <div className="profile-letter-box">
               <p><strong>Kính gửi Quý Khách hàng, Quý Đối tác và Chủ đầu tư!</strong></p>
               <p>
-                Lời đầu tiên, Công ty TNHH MTV TM&DV Boss Đà Nẵng xin chân thành cảm ơn Quý khách hàng, đối tác 
+                Lời đầu tiên, Công ty TNHH MTV TM&DV Boss Đà Nẵng xin chân thành cảm ơn Quý khách hàng, đối tác
                 đã luôn ủng hộ và tin tưởng sử dụng các sản phẩm và dịch vụ của chúng tôi trong suốt thời gian qua.
               </p>
               <p>
-                Trải qua gần 10 năm hình thành và phát triển, Công ty Boss Đà Nẵng tự hào là một trong những đơn vị 
-                hàng đầu về phân phối, thi công các sản phẩm <strong>CỬA CUỐN, CỬA KÉO, CỬA CỔNG TỰ ĐỘNG, KÍNH – NHÔM CAO CẤP</strong> 
+                Trải qua gần 10 năm hình thành và phát triển, Công ty Boss Đà Nẵng tự hào là một trong những đơn vị
+                hàng đầu về phân phối, thi công các sản phẩm <strong>CỬA CUỐN, CỬA KÉO, CỬA CỔNG TỰ ĐỘNG, KÍNH – NHÔM CAO CẤP</strong>
                 tại thị trường Đà Nẵng, Quảng Nam và khu vực miền Trung nói chung.
               </p>
               <p>
-                Công ty chúng tôi đã và đang khẳng định uy tín qua việc trực tiếp tham gia thi công nhiều dự án dân dụng 
-                và công trình trọng điểm như: <em>Tòa nhà VOV Miền Trung, Dự án Ấn Tượng Hội An, Chuỗi Siêu thị Điện máy MediaMart, 
-                Biệt thự cao cấp Euro Villas, 15 căn Shophouse Golden Hills, Nhà máy Sữa Vinamilk Hòa Khánh, Nhà máy Thép Hòa Phát Dung Quất, 
-                chuỗi cửa hàng AEON Mall Đà Nẵng...</em>
+                Công ty chúng tôi đã và đang khẳng định uy tín qua việc trực tiếp tham gia thi công nhiều dự án dân dụng
+                và công trình trọng điểm như: <em>Tòa nhà VOV Miền Trung, Dự án Ấn Tượng Hội An, Chuỗi Siêu thị Điện máy MediaMart,
+                  Biệt thự cao cấp Euro Villas, 15 căn Shophouse Golden Hills, Nhà máy Sữa Vinamilk Hòa Khánh, Nhà máy Thép Hòa Phát Dung Quất,
+                  chuỗi cửa hàng AEON Mall Đà Nẵng...</em>
               </p>
               <p>
-                Chúng tôi cam kết tiếp tục nỗ lực mang lại những giải pháp kỹ thuật tối ưu nhất, tiết kiệm tối đa thời gian và chi phí, 
+                Chúng tôi cam kết tiếp tục nỗ lực mang lại những giải pháp kỹ thuật tối ưu nhất, tiết kiệm tối đa thời gian và chi phí,
                 đồng thời bảo đảm an toàn và tính thẩm mỹ cao nhất cho mọi công trình.
               </p>
               <p className="letter-sign-text">
@@ -233,8 +228,8 @@ export default function CompanyProfile() {
             <h2>4. Tầm nhìn & Sứ mệnh phát triển</h2>
             <h3>TẦM NHÌN</h3>
             <p>
-              Trở thành tổng thầu thi công với phương thức quản trị hiện đại theo chuẩn mực quốc tế. 
-              Là sự lựa chọn hàng đầu của các chủ đầu tư, tổng thầu và khách hàng khi có nhu cầu cung cấp, lắp đặt các loại cửa cuốn, 
+              Trở thành tổng thầu thi công với phương thức quản trị hiện đại theo chuẩn mực quốc tế.
+              Là sự lựa chọn hàng đầu của các chủ đầu tư, tổng thầu và khách hàng khi có nhu cầu cung cấp, lắp đặt các loại cửa cuốn,
               cửa kéo, khung nhôm cửa kính và phụ kiện cửa thông minh tại miền Trung.
             </p>
 
@@ -299,7 +294,7 @@ export default function CompanyProfile() {
           <section className="profile-article-section" id="7-so-do-to-chuc">
             <h2>7. Sơ đồ tổ chức & Năng lực nhân sự</h2>
             <p>
-              Công ty TNHH MTV TM&DV Boss Đà Nẵng sở hữu đội ngũ cán bộ công nhân viên được đào tạo chuyên ngành bài bản, 
+              Công ty TNHH MTV TM&DV Boss Đà Nẵng sở hữu đội ngũ cán bộ công nhân viên được đào tạo chuyên ngành bài bản,
               dày dặn kinh nghiệm trong tổ chức quản lý, thực hiện công tác thiết kế, dự toán và thi công xây dựng:
             </p>
 
@@ -317,9 +312,9 @@ export default function CompanyProfile() {
             <h2>8. Năng lực tài chính & Cơ sở vật chất kỹ thuật</h2>
             <h3>NĂNG LỰC TÀI CHÍNH</h3>
             <p>
-              Từ những thành quả đạt được, Boss Đà Nẵng hiện nay là doanh nghiệp có nguồn tài chính ổn định và lành mạnh, 
-              đảm bảo hoàn thành tốt mọi dự án trực tiếp tham gia thi công. Bên cạnh nguồn vốn chủ sở hữu, chúng tôi có mối quan hệ 
-              hợp tác chặt chẽ với các tổ chức tín dụng uy tín tại Việt Nam (Agribank, Eximbank...), sẵn sàng cung cấp bảo lãnh thực hiện 
+              Từ những thành quả đạt được, Boss Đà Nẵng hiện nay là doanh nghiệp có nguồn tài chính ổn định và lành mạnh,
+              đảm bảo hoàn thành tốt mọi dự án trực tiếp tham gia thi công. Bên cạnh nguồn vốn chủ sở hữu, chúng tôi có mối quan hệ
+              hợp tác chặt chẽ với các tổ chức tín dụng uy tín tại Việt Nam (Agribank, Eximbank...), sẵn sàng cung cấp bảo lãnh thực hiện
               hợp đồng và bảo hành công trình nhanh chóng.
             </p>
 
@@ -358,21 +353,21 @@ export default function CompanyProfile() {
           <section className="profile-article-section" id="10-bao-chi-noi-ve-boss">
             <h2>10. Báo chí nói về BossDoor Đà Nẵng</h2>
             <p>
-              Trong suốt quá trình phát triển, BossDoor Đà Nẵng đã nhận được sự tin tưởng và đưa tin từ nhiều cơ quan báo chí, 
+              Trong suốt quá trình phát triển, BossDoor Đà Nẵng đã nhận được sự tin tưởng và đưa tin từ nhiều cơ quan báo chí,
               truyền thông uy tín tại Đà Nẵng và cả nước:
             </p>
 
             <ul className="clean-press-list">
               <li>
-                <span className="press-source">Báo Đà Nẵng:</span> 
+                <span className="press-source">Báo Đà Nẵng:</span>
                 <span>"BossDoor Đà Nẵng – Địa chỉ cung cấp và thi công cửa cuốn, cổng tự động uy tín tại miền Trung"</span>
               </li>
               <li>
-                <span className="press-source">Báo Quảng Nam:</span> 
+                <span className="press-source">Báo Quảng Nam:</span>
                 <span>"Giải pháp cửa cuốn khe thoáng thông minh kiến tạo không gian sống an toàn cho các đô thị hiện đại"</span>
               </li>
               <li>
-                <span className="press-source">Tạp chí Doanh Nghiệp & Tiếp Thị:</span> 
+                <span className="press-source">Tạp chí Doanh Nghiệp & Tiếp Thị:</span>
                 <span>"CEO Hoàng Nhật Quỳnh và hành trình đưa thương hiệu BossDoor phủ sóng các công trình trọng điểm"</span>
               </li>
             </ul>

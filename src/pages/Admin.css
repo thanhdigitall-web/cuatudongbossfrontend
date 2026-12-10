@@ -441,7 +441,7 @@ body.admin-mode {
   background: #0f172a;
   border-radius: 16px;
   border: 1px solid rgba(255, 255, 255, 0.08);
-  overflow: hidden;
+  overflow: clip;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
   animation: adminScaleIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
   width: 100%;
@@ -2715,7 +2715,7 @@ body.admin-mode {
   width: 100% !important;
   max-width: 100% !important;
   box-sizing: border-box !important;
-  overflow: hidden !important;
+  overflow: clip !important;
 }
 
 @keyframes inlineFormSlideDown {

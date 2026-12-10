@@ -1,16 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
-import { 
-  ShieldCheck, 
-  Users, 
-  Star, 
+import {
+  ShieldCheck,
+  Users,
+  Star,
   Headphones,
-  Leaf, 
-  Lightbulb, 
-  Handshake, 
-  ArrowRight, 
-  Play, 
+  Leaf,
+  Lightbulb,
+  Handshake,
+  ArrowRight,
+  Play,
   Phone,
   X,
   CalendarCheck,
@@ -30,14 +30,12 @@ import {
 import './About.css';
 import RevealOnScroll from '../components/RevealOnScroll';
 import AnimatedCounter from '../components/AnimatedCounter';
-
 // Dữ liệu hình ảnh theo đúng bố cục mẫu: AEON Mall Đà Nẵng
 const AEON_POSTER_HERO = {
   title: 'AEON Mall Đà Nẵng',
   subtitle: 'Hệ cửa xếp trượt uốn cong & cửa cuốn Polycarbonate',
   src: '/about_project_result_1.jpg'
 };
-
 const AEON_POSTER_CARDS = [
   {
     id: 1,
@@ -60,7 +58,6 @@ const AEON_POSTER_CARDS = [
     src: '/about_project_install_4.jpg'
   }
 ];
-
 const AEON_POSTER_VALUES = [
   {
     icon: ShieldCheck,
@@ -83,7 +80,6 @@ const AEON_POSTER_VALUES = [
     desc: 'Cam kết chất lượng, đồng hành dài lâu'
   }
 ];
-
 // Danh sách ảnh thực tế cho Lightbox phóng to xem đầy đủ
 const ALL_AEON_IMAGES = [
   {
@@ -122,12 +118,10 @@ const ALL_AEON_IMAGES = [
     desc: 'Tập thể kỹ sư & thợ thi công phối hợp nhịp nhàng, kiểm soát an toàn tuyệt đối'
   }
 ];
-
 const About = () => {
   const [isVideoOpen, setIsVideoOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(null);
   const videoSrc = "/boss_intro.mp4";
-
   // Điều khiển phím bàn phím khi mở Lightbox
   useEffect(() => {
     if (lightboxIndex === null) return;
@@ -226,7 +220,7 @@ const About = () => {
               <div className="exact-hero-subtitle">
                 <span className="hero-live-dot"></span> VỀ CHÚNG TÔI
               </div>
-              
+
               <h1 className="exact-hero-title">
                 BOSS ĐÀ NẴNG <br />
                 Kiến Tạo Không Gian Sống <br />
@@ -290,10 +284,10 @@ const About = () => {
             <RevealOnScroll animation="fade-right" delay={200} className="exact-intro-right-media">
               <div className="exact-media-backdrop-glow"></div>
               <div className="exact-door-main-img">
-                <video 
-                  src={videoSrc} 
+                <video
+                  src={videoSrc}
                   poster="/boss_intro_poster.jpg"
-                  controls 
+                  controls
                   preload="metadata"
                 />
               </div>
@@ -495,15 +489,15 @@ const About = () => {
           <div className="aeon-poster-container">
             {/* 1. HERO BANNER LỚN Ở TRÊN */}
             <RevealOnScroll animation="fade-up" delay={0} className="aeon-poster-hero-wrap">
-              <div 
+              <div
                 className="aeon-poster-hero"
                 onClick={() => setLightboxIndex(0)}
                 title="Bấm để xem ảnh phóng to"
               >
-                <img 
-                  src={AEON_POSTER_HERO.src} 
-                  alt={AEON_POSTER_HERO.title} 
-                  loading="lazy" 
+                <img
+                  src={AEON_POSTER_HERO.src}
+                  alt={AEON_POSTER_HERO.title}
+                  loading="lazy"
                 />
                 <div className="aeon-poster-hero-overlay">
                   <h2 className="aeon-poster-hero-title">{AEON_POSTER_HERO.title}</h2>
@@ -515,13 +509,13 @@ const About = () => {
             {/* 2. HÀNG 4 ẢNH THI CÔNG Ở GIỮA */}
             <div className="aeon-poster-cards-grid">
               {AEON_POSTER_CARDS.map((item, idx) => (
-                <RevealOnScroll 
-                  animation="fade-up" 
-                  delay={idx * 120 + 80} 
+                <RevealOnScroll
+                  animation="fade-up"
+                  delay={idx * 120 + 80}
                   key={item.id}
                   className="aeon-poster-card-col"
                 >
-                  <div 
+                  <div
                     className="aeon-poster-card"
                     onClick={() => {
                       const foundIdx = ALL_AEON_IMAGES.findIndex(img => img.src === item.src);
@@ -608,11 +602,11 @@ const About = () => {
             <button className="video-modal-close" onClick={() => setIsVideoOpen(false)}>
               <X size={20} />
             </button>
-            <video 
-              src={videoSrc} 
+            <video
+              src={videoSrc}
               poster="/boss_intro_poster.jpg"
-              controls 
-              autoPlay 
+              controls
+              autoPlay
               style={{ width: '100%', height: '100%', objectFit: 'contain' }}
             />
           </div>
@@ -622,16 +616,16 @@ const About = () => {
 
       {/* IMAGE LIGHTBOX POPUP MODAL */}
       {lightboxIndex !== null && ALL_AEON_IMAGES[lightboxIndex] && createPortal(
-        <div 
-          className="about-lightbox-backdrop" 
+        <div
+          className="about-lightbox-backdrop"
           onClick={() => setLightboxIndex(null)}
           role="dialog"
           aria-modal="true"
         >
           <div className="about-lightbox-content" onClick={(e) => e.stopPropagation()}>
             {/* Close Button */}
-            <button 
-              type="button" 
+            <button
+              type="button"
               className="about-lightbox-close-btn"
               onClick={() => setLightboxIndex(null)}
               aria-label="Đóng ảnh"
@@ -640,8 +634,8 @@ const About = () => {
             </button>
 
             {/* Prev Button */}
-            <button 
-              type="button" 
+            <button
+              type="button"
               className="about-lightbox-nav-btn prev"
               onClick={() => setLightboxIndex((prev) => (prev - 1 + ALL_AEON_IMAGES.length) % ALL_AEON_IMAGES.length)}
               aria-label="Ảnh trước"
@@ -650,8 +644,8 @@ const About = () => {
             </button>
 
             {/* Next Button */}
-            <button 
-              type="button" 
+            <button
+              type="button"
               className="about-lightbox-nav-btn next"
               onClick={() => setLightboxIndex((prev) => (prev + 1) % ALL_AEON_IMAGES.length)}
               aria-label="Ảnh kế tiếp"
@@ -661,9 +655,9 @@ const About = () => {
 
             {/* Main Image Frame */}
             <div className="about-lightbox-img-frame">
-              <img 
-                src={ALL_AEON_IMAGES[lightboxIndex].src} 
-                alt={ALL_AEON_IMAGES[lightboxIndex].title} 
+              <img
+                src={ALL_AEON_IMAGES[lightboxIndex].src}
+                alt={ALL_AEON_IMAGES[lightboxIndex].title}
               />
             </div>
 

@@ -310,6 +310,10 @@
   gap: 2rem;
 }
 
+.projects-mobile-masonry {
+  display: none;
+}
+
 /* Reveal On Scroll Wrapper */
 .project-card-reveal-wrapper {
   display: flex;
@@ -966,6 +970,11 @@
   gap: 0.75rem;
 }
 
+.cta-mobile-summary,
+.cta-btn-label-mobile {
+  display: none;
+}
+
 .btn-cta-zalo {
   display: flex;
   align-items: center;
@@ -1297,13 +1306,13 @@
 }
 
 @media (max-width: 768px) {
-  /* 1. HERO BANNER - Nền và phong cách chuẩn 100% theo trang Tin tức & Sự kiện */
+  /* 1. HERO BANNER - Gọn gàng trên điện thoại */
   .projects-hero-banner {
     position: relative !important;
     background: url('/hero_bg.png') center/cover no-repeat !important;
     border-bottom: 3px solid #f5bd20 !important;
-    padding: 2.2rem 1rem 2rem !important;
-    min-height: auto !important;
+    padding: 1.4rem 1rem !important;
+    min-height: 115px !important;
     overflow: hidden !important;
   }
 
@@ -1340,14 +1349,14 @@
 
   /* Tiêu đề vàng ánh kim, font chữ và hiệu ứng y đúc ảnh Tin tức */
   .projects-main-title {
-    font-size: clamp(1.25rem, 5.5vw, 1.55rem) !important;
+    font-size: clamp(1.18rem, 5vw, 1.38rem) !important;
     font-weight: 900 !important;
     color: #f5bd20 !important;
     text-transform: uppercase !important;
-    letter-spacing: 0.5px !important;
+    letter-spacing: 0.4px !important;
     line-height: 1.25 !important;
     text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3) !important;
-    margin: 0 0 8px !important;
+    margin: 0 0 5px !important;
   }
 
   .projects-main-title .text-highlight {
@@ -1359,11 +1368,11 @@
 
   /* Đoạn mô tả mượt mà, màu sắc và font chữ y đúc ảnh Tin tức */
   .projects-main-subtitle {
-    font-size: 0.88rem !important;
-    line-height: 1.55 !important;
+    font-size: 0.78rem !important;
+    line-height: 1.45 !important;
     color: #e2e8f0 !important;
     margin: 0 auto !important;
-    max-width: 400px !important;
+    max-width: 390px !important;
     font-weight: 400 !important;
   }
 
@@ -1382,126 +1391,115 @@
     display: none !important;
   }
 
-  /* 3. SHOWCASE PROJECTS GRID & CARDS */
+  /* 3. SHOWCASE PROJECTS GRID - Bố cục Masonry 2 cột so le tối giản trên điện thoại */
   .projects-grid-section {
-    padding: 1.25rem 0 2rem;
+    padding: 1.15rem 0 2rem;
+    background: #faf9f5;
   }
 
   .projects-modern-grid {
-    grid-template-columns: 1fr;
-    gap: 1.15rem;
-  }
-
-  .project-modern-card {
-    border-radius: 14px;
-    box-shadow: 0 3px 14px rgba(0, 0, 0, 0.05);
-    border: 1px solid #eef2f6;
-  }
-
-  .card-media-wrapper {
-    aspect-ratio: 16 / 10;
-  }
-
-  /* Ẩn nhãn phân loại trên góc ảnh để ảnh thoáng và không bị trùng lặp */
-  .card-badge-category {
     display: none !important;
   }
 
-  .card-badge-year {
-    font-size: 0.72rem;
-    padding: 0.25rem 0.6rem;
-    top: 10px;
-    right: 10px;
+  .projects-mobile-masonry {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
   }
 
-  .card-content-body {
-    padding: 0.95rem 1rem 1rem;
+  .projects-mobile-masonry-col {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
   }
 
-  .card-location-row {
-    font-size: 0.8rem;
-    margin-bottom: 0.35rem;
+  .mobile-masonry-item {
+    display: flex;
+    flex-direction: column;
   }
 
-  .card-location-item {
-    font-size: 0.8rem;
+  .mobile-masonry-item .card-media-wrapper {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: 0 !important;
+    overflow: hidden;
+    background: #e2e8f0;
+  }
+
+  .mobile-masonry-item .card-media-img {
+    border-radius: 0 !important;
+  }
+
+  .projects-mobile-masonry-col.col-left .mobile-masonry-item:nth-child(3n + 1) .card-media-wrapper {
+    aspect-ratio: 4 / 3.1;
+  }
+
+  .projects-mobile-masonry-col.col-left .mobile-masonry-item:nth-child(3n + 2) .card-media-wrapper {
+    aspect-ratio: 1 / 1.08;
+  }
+
+  .projects-mobile-masonry-col.col-left .mobile-masonry-item:nth-child(3n) .card-media-wrapper {
+    aspect-ratio: 4 / 3.3;
+  }
+
+  .projects-mobile-masonry-col.col-right .mobile-masonry-item:nth-child(3n + 1) .card-media-wrapper {
+    aspect-ratio: 3 / 4.25;
+  }
+
+  .projects-mobile-masonry-col.col-right .mobile-masonry-item:nth-child(3n + 2) .card-media-wrapper {
+    aspect-ratio: 4 / 4.35;
+  }
+
+  .projects-mobile-masonry-col.col-right .mobile-masonry-item:nth-child(3n) .card-media-wrapper {
+    aspect-ratio: 4 / 3.4;
+  }
+
+  .mobile-masonry-item .card-badge-category,
+  .mobile-masonry-item .card-photo-counter,
+  .mobile-masonry-item .card-media-overlay {
+    display: none !important;
+  }
+
+  .mobile-masonry-title {
+    margin-top: 8px;
+    font-size: 0.84rem;
     font-weight: 600;
-    color: #043c23;
+    line-height: 1.38;
+    color: #1e293b;
+    text-decoration: none;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
 
-  .card-date-badge {
-    font-size: 0.72rem;
-    padding: 2px 6px;
-  }
-
-  .card-project-title {
-    font-size: 1.05rem;
-    font-weight: 750;
-    line-height: 1.35;
-    margin-bottom: 0.45rem;
-    color: #0f172a;
-  }
-
-  /* Ẩn ô quy mô kích thước và các tag checkmark rườm rà trên mobile để card ngắn gọn, dễ hiểu */
-  .card-scale-highlight {
-    display: none !important;
-  }
-
-  .card-tags-row {
-    display: none !important;
-  }
-
-  .card-description-snippet {
-    font-size: 0.85rem;
-    line-height: 1.5;
-    color: #475569;
-    margin-bottom: 0.85rem;
-    display: -webkit-box !important;
-    -webkit-line-clamp: 2 !important;
-    -webkit-box-orient: vertical !important;
-    overflow: hidden !important;
-  }
-
-  .card-action-footer {
-    padding-top: 0.75rem;
-    gap: 0.5rem;
-  }
-
-  .btn-card-details {
-    font-size: 0.82rem;
-    padding: 0.5rem 0.85rem;
-    border-radius: 20px;
-  }
-
-  .btn-card-call {
-    width: 36px;
-    height: 36px;
-  }
-
-  /* 4. ON-SITE GALLERY - Hiển thị 2 cột trực quan, gọn đẹp */
+  /* 4. ON-SITE GALLERY - Hiển thị 2 cột trực quan, gọn đẹp (chỉ áp dụng mobile) */
   .projects-gallery-section {
-    padding: 2.25rem 0;
+    padding: 2rem 0;
   }
 
   .section-title-center {
-    margin-bottom: 1.5rem;
-    padding: 0 10px;
+    margin-bottom: 1.15rem;
+    padding: 0 8px;
   }
 
   .section-tag-gold {
-    font-size: 0.74rem;
+    font-size: 0.7rem;
     letter-spacing: 0.8px;
+    margin-bottom: 0.3rem;
   }
 
   .section-title-center h2 {
-    font-size: 1.35rem;
-    line-height: 1.3;
-    margin-bottom: 0.4rem;
+    font-size: 1.2rem;
+    line-height: 1.28;
+    margin-bottom: 0.35rem;
   }
 
   .section-desc-center {
-    font-size: 0.84rem;
-    line-height: 1.45;
+    font-size: 0.8rem;
+    line-height: 1.42;
   }
 
   .onsite-gallery-grid {
@@ -1515,27 +1513,23 @@
   }
 
   .onsite-gallery-caption {
-    padding: 0.7rem 0.55rem 0.45rem;
+    padding: 1.4rem 0.55rem 0.48rem;
+    background: linear-gradient(to top, rgba(5, 46, 30, 0.92) 0%, rgba(5, 46, 30, 0.55) 65%, transparent 100%);
   }
 
   .onsite-gallery-caption strong {
-    font-size: 0.75rem;
-    margin-bottom: 0.1rem;
+    font-size: 0.7rem;
+    margin-bottom: 0;
     line-height: 1.25;
   }
 
   .onsite-gallery-caption span {
-    font-size: 0.65rem;
-    line-height: 1.2;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+    display: none;
   }
 
-  /* 5. WORKFLOW SECTION */
+  /* 5. WORKFLOW SECTION - Ẩn trên giao diện điện thoại */
   .projects-workflow-section {
-    padding: 2.25rem 0;
+    display: none !important;
   }
 
   .workflow-steps-flex {
@@ -1574,70 +1568,107 @@
     line-height: 1.45;
   }
 
-  /* 6. CALL TO ACTION SECTION */
+  /* 6. CALL TO ACTION SECTION - Thu gọn gọn gàng trên giao diện điện thoại */
   .projects-cta-section {
-    padding: 2.25rem 0;
+    padding: 1rem 0 1.35rem;
   }
 
   .projects-cta-card {
-    padding: 1.5rem 1.1rem;
-    border-radius: 16px;
+    padding: 0.95rem 0.85rem;
+    border-radius: 14px;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: 0.7rem;
+  }
+
+  .cta-left-content {
+    text-align: center;
   }
 
   .cta-badge {
-    font-size: 0.72rem;
-    padding: 0.25rem 0.7rem;
-    margin-bottom: 0.65rem;
+    font-size: 0.62rem;
+    padding: 0.18rem 0.6rem;
+    margin-bottom: 0.35rem;
   }
 
   .cta-left-content h2 {
-    font-size: 1.35rem;
-    line-height: 1.3;
-    margin-bottom: 0.65rem;
+    font-size: 1rem;
+    line-height: 1.28;
+    margin-bottom: 0.3rem;
   }
 
-  .cta-left-content p {
-    font-size: 0.84rem;
-    line-height: 1.5;
-    margin-bottom: 1rem;
+  .cta-desktop-desc,
+  .cta-features-list,
+  .hotline-note,
+  .cta-btn-label-desktop {
+    display: none !important;
   }
 
-  .cta-feat-item {
-    font-size: 0.8rem;
-    gap: 0.4rem;
+  .cta-mobile-summary {
+    display: block;
+    font-size: 0.74rem;
+    line-height: 1.4;
+    color: rgba(255, 255, 255, 0.88);
+    margin: 0;
   }
 
-  .cta-feat-item svg {
-    width: 15px;
-    height: 15px;
+  .cta-mobile-summary strong {
+    color: #f5bd20;
   }
 
   .cta-right-actions {
-    padding: 1.25rem 1rem;
-    border-radius: 14px;
+    padding: 0.75rem 0.75rem;
+    border-radius: 11px;
     width: 100%;
-    gap: 1rem;
+    gap: 0.55rem;
+  }
+
+  .cta-hotline-box {
+    gap: 0.1rem;
   }
 
   .hotline-sub {
-    font-size: 0.78rem;
+    font-size: 0.68rem;
+    margin-bottom: 0.1rem;
   }
 
   .hotline-main-number {
-    font-size: 1.45rem;
+    font-size: 1.25rem;
+    gap: 0.35rem;
   }
 
-  .hotline-note {
-    font-size: 0.72rem;
+  .hotline-main-number svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .cta-buttons-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .cta-btn-label-mobile {
+    display: inline;
   }
 
   .btn-cta-zalo,
   .btn-cta-contact {
-    font-size: 0.88rem;
-    padding: 0.75rem 1rem;
-    border-radius: 10px;
+    font-size: 0.78rem;
+    font-weight: 750;
+    line-height: 1.2;
+    text-align: center;
+    padding: 0.55rem 0.5rem;
+    border-radius: 9px;
+    gap: 5px;
+    white-space: nowrap;
+  }
+
+  .btn-cta-zalo svg,
+  .btn-cta-contact svg {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
   }
 
   /* 7. MODAL CHI TIẾT CÔNG TRÌNH */

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { 
-  Lock, Mail, User, Phone, Eye, EyeOff, 
+import {
+  Lock, Mail, User, Phone, Eye, EyeOff,
   ArrowRight, ArrowLeft, CheckCircle2, AlertCircle
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
@@ -169,7 +169,7 @@ export default function Auth() {
 
           {/* Tab Selector */}
           <div className="auth-tab-switch">
-            <button 
+            <button
               type="button"
               className={`auth-tab-btn ${activeTab === "login" ? "active" : ""}`}
               onClick={() => {
@@ -179,7 +179,7 @@ export default function Auth() {
             >
               Đăng Nhập
             </button>
-            <button 
+            <button
               type="button"
               className={`auth-tab-btn ${activeTab === "register" ? "active" : ""}`}
               onClick={() => {
@@ -217,8 +217,8 @@ export default function Auth() {
                 <label>Email đăng nhập</label>
                 <div className="auth-input-box">
                   <Mail size={18} className="input-icon" />
-                  <input 
-                    type="email" 
+                  <input
+                    type="email"
                     name="boss_login_account"
                     placeholder="Nhập email của bạn..."
                     value={loginEmail}
@@ -233,8 +233,8 @@ export default function Auth() {
                 <label>Mật khẩu</label>
                 <div className="auth-input-box">
                   <Lock size={18} className="input-icon" />
-                  <input 
-                    type={showLoginPass ? "text" : "password"} 
+                  <input
+                    type={showLoginPass ? "text" : "password"}
                     name="boss_login_key"
                     placeholder="Nhập mật khẩu..."
                     value={loginPassword}
@@ -242,8 +242,8 @@ export default function Auth() {
                     autoComplete="new-password"
                     required
                   />
-                  <button 
-                    type="button" 
+                  <button
+                    type="button"
                     className="toggle-pass-btn"
                     onClick={() => setShowLoginPass(!showLoginPass)}
                   >
@@ -251,7 +251,6 @@ export default function Auth() {
                   </button>
                 </div>
               </div>
-
               <button type="submit" className="auth-submit-btn" disabled={submitting}>
                 {submitting ? "ĐANG ĐĂNG NHẬP..." : "ĐĂNG NHẬP NGAY"}
                 {!submitting && <ArrowRight size={18} />}
@@ -265,13 +264,12 @@ export default function Auth() {
               {/* Fake hidden inputs to trick browser password managers from autofilling */}
               <input type="text" name="prevent_autofill_user_reg" style={{ display: "none" }} aria-hidden="true" tabIndex="-1" autoComplete="off" />
               <input type="password" name="prevent_autofill_pwd_reg" style={{ display: "none" }} aria-hidden="true" tabIndex="-1" autoComplete="new-password" />
-
               <div className="auth-input-group">
                 <label>Họ và tên *</label>
                 <div className="auth-input-box">
                   <User size={18} className="input-icon" />
-                  <input 
-                    type="text" 
+                  <input
+                    type="text"
                     name="boss_reg_name"
                     placeholder="Ví dụ: Nguyễn Văn A"
                     value={regName}
@@ -281,13 +279,12 @@ export default function Auth() {
                   />
                 </div>
               </div>
-
               <div className="auth-input-group">
                 <label>Địa chỉ Email *</label>
                 <div className="auth-input-box">
                   <Mail size={18} className="input-icon" />
-                  <input 
-                    type="email" 
+                  <input
+                    type="email"
                     name="boss_reg_email"
                     placeholder="Nhập địa chỉ email..."
                     value={regEmail}
@@ -297,13 +294,12 @@ export default function Auth() {
                   />
                 </div>
               </div>
-
               <div className="auth-input-group">
                 <label>Số điện thoại liên hệ</label>
                 <div className="auth-input-box">
                   <Phone size={18} className="input-icon" />
-                  <input 
-                    type="tel" 
+                  <input
+                    type="tel"
                     name="boss_reg_phone"
                     placeholder="0904.xxx.xxx"
                     value={regPhone}
@@ -312,13 +308,12 @@ export default function Auth() {
                   />
                 </div>
               </div>
-
               <div className="auth-input-group">
                 <label>Mật khẩu (Tối thiểu 6 ký tự) *</label>
                 <div className="auth-input-box">
                   <Lock size={18} className="input-icon" />
-                  <input 
-                    type={showRegPass ? "text" : "password"} 
+                  <input
+                    type={showRegPass ? "text" : "password"}
                     name="boss_reg_pwd"
                     placeholder="Tạo mật khẩu an toàn..."
                     value={regPassword}
@@ -326,8 +321,8 @@ export default function Auth() {
                     autoComplete="new-password"
                     required
                   />
-                  <button 
-                    type="button" 
+                  <button
+                    type="button"
                     className="toggle-pass-btn"
                     onClick={() => setShowRegPass(!showRegPass)}
                   >
@@ -335,13 +330,12 @@ export default function Auth() {
                   </button>
                 </div>
               </div>
-
               <div className="auth-input-group">
                 <label>Xác nhận lại mật khẩu *</label>
                 <div className="auth-input-box">
                   <Lock size={18} className="input-icon" />
-                  <input 
-                    type={showRegPass ? "text" : "password"} 
+                  <input
+                    type={showRegPass ? "text" : "password"}
                     name="boss_reg_pwd_confirm"
                     placeholder="Nhập lại mật khẩu vừa tạo..."
                     value={regConfirmPassword}
@@ -351,20 +345,17 @@ export default function Auth() {
                   />
                 </div>
               </div>
-
               <button type="submit" className="auth-submit-btn" disabled={submitting}>
                 {submitting ? "ĐANG TẠO TÀI KHOẢN..." : "ĐĂNG KÝ TÀI KHOẢN"}
                 {!submitting && <ArrowRight size={18} />}
               </button>
             </form>
           )}
-
           {/* Footer of card */}
           <div className="auth-card-footer">
             <span>Bảo mật hệ thống bởi <strong>Latio & BOSS Đà Nẵng</strong></span>
           </div>
         </div>
-
         {/* Ambient bottom features */}
         <div className="auth-bottom-features">
           <div className="feature-item">⭐ Cửa Cuốn Đức & Cửa Tự Động</div>

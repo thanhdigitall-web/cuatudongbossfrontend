@@ -214,12 +214,15 @@ const Services = () => {
             </div>
 
             {formSubmitted ? (
-              <div className="booking-success-box text-center">
-                <CheckCircle2 size={56} className="text-emerald" style={{ margin: '0 auto 1rem' }} />
+              <div className="booking-success-box">
+                <div className="booking-success-icon">
+                  <CheckCircle2 size={36} strokeWidth={2.3} />
+                </div>
                 <h3>GỬI YÊU CẦU THÀNH CÔNG!</h3>
                 <p>Kỹ thuật viên BOSS Đà Nẵng sẽ liên hệ lại cho bạn ngay lập tức.</p>
-                <button 
-                  className="btn-brand-red" 
+                <button
+                  type="button"
+                  className="btn-booking-reset"
                   onClick={() => {
                     setFormData({
                       name: currentUser?.fullName || '',
@@ -231,7 +234,8 @@ const Services = () => {
                     setFormSubmitted(false);
                   }}
                 >
-                  GỬI YÊU CẦU KHÁC
+                  <RotateCcw size={15} />
+                  <span>GỬI YÊU CẦU KHÁC</span>
                 </button>
               </div>
             ) : (

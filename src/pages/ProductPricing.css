@@ -861,7 +861,7 @@
   .technical-table-container-card {
     display: block !important;
     width: 100% !important;
-    margin: 14px 0 20px 0 !important;
+    margin: 8px 0 14px 0 !important;
     background: transparent !important;
     border-radius: 0 !important;
     border: none !important;
@@ -882,8 +882,8 @@
   }
 
   .customer-quote-table {
-    min-width: 700px !important;
-    font-size: 12.5px !important;
+    min-width: 560px !important;
+    font-size: 12px !important;
     width: 100% !important;
     border: none !important;
     border-radius: 0 !important;
@@ -894,8 +894,8 @@
   }
 
   .customer-quote-table thead th {
-    padding: 10px 8px !important;
-    font-size: 12px !important;
+    padding: 8px 6px !important;
+    font-size: 11.5px !important;
     font-weight: 700 !important;
     white-space: nowrap !important;
     background: #004d32 !important;
@@ -909,8 +909,8 @@
   }
 
   .customer-quote-table tbody td {
-    padding: 10px 8px !important;
-    font-size: 12.5px !important;
+    padding: 7px 6px !important;
+    font-size: 12px !important;
     border-top: none !important;
     border-left: none !important;
     border-right: none !important;
@@ -921,26 +921,32 @@
   }
 
   /* Cột 1: STT */
+  .customer-quote-table thead th.th-client-stt,
   .cell-client-stt {
-    font-size: 12px !important;
+    font-size: 11.5px !important;
     font-weight: 700 !important;
     color: #64748b !important;
     text-align: center !important;
-    width: 38px !important;
+    width: 34px !important;
+    min-width: 34px !important;
+    max-width: 38px !important;
   }
 
   /* Cột 2: Mã SP - Không ngắt dòng, font chữ cân đối */
+  .customer-quote-table thead th.th-client-code,
   .cell-client-code {
     text-align: center !important;
     white-space: nowrap !important;
-    width: 75px !important;
+    width: 68px !important;
+    min-width: 64px !important;
+    max-width: 78px !important;
   }
 
   .client-code-badge {
     display: inline-block !important;
-    font-size: 11.5px !important;
+    font-size: 11px !important;
     font-weight: 700 !important;
-    padding: 3px 8px !important;
+    padding: 2px 6px !important;
     white-space: nowrap !important;
     letter-spacing: 0 !important;
     border-radius: 5px !important;
@@ -951,9 +957,12 @@
   }
 
   /* Cột 3: Hình ảnh & Link xem SP - Xếp dọc nhỏ gọn, không lấn át cột Tên */
+  .customer-quote-table thead th.th-client-img,
   .cell-client-img {
     text-align: center !important;
-    width: 65px !important;
+    width: 58px !important;
+    min-width: 56px !important;
+    max-width: 64px !important;
   }
 
   .table-img-with-link-wrapper {
@@ -961,69 +970,88 @@
     flex-direction: column !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 4px !important;
+    gap: 3px !important;
   }
 
   .client-table-thumb-box {
-    width: 44px !important;
-    height: 44px !important;
+    width: 40px !important;
+    height: 40px !important;
     border-radius: 6px !important;
     flex-shrink: 0 !important;
   }
 
   .table-item-detail-link {
-    font-size: 9.5px !important;
+    font-size: 9px !important;
     font-weight: 700 !important;
-    padding: 2px 6px !important;
+    padding: 2px 5px !important;
     border-radius: 4px !important;
     gap: 2px !important;
     white-space: nowrap !important;
     line-height: 1.2 !important;
   }
 
-  /* Cột 4: Tên & Quy cách kỹ thuật - Đầy đủ, rõ chữ, font dễ đọc */
-  .customer-quote-table thead th:nth-child(4) {
+  /* Cột 4: Diễn giải - Gọn chiều rộng và giãn dòng vừa phải để cả hàng không bị cao quá */
+  .customer-quote-table thead th.th-client-desc {
     text-align: left !important;
-    min-width: 220px !important;
+    width: auto !important;
+    min-width: 170px !important;
+    max-width: 220px !important;
   }
 
-  .cell-client-desc,
-  .customer-quote-table tbody td:nth-child(4) {
-    min-width: 220px !important;
-    max-width: 300px !important;
+  .cell-client-desc {
+    min-width: 170px !important;
+    max-width: 220px !important;
     text-align: left !important;
   }
 
   .client-desc-text {
-    font-size: 12.5px !important;
-    line-height: 1.45 !important;
+    font-size: 11.8px !important;
+    line-height: 1.35 !important;
     color: #1e293b !important;
     font-weight: 500 !important;
     word-break: break-word !important;
     white-space: normal !important;
   }
 
-  /* Cột 5, 6: ĐVT & Màu sắc */
-  .cell-client-unit,
+  /* Cột 5: ĐVT - Thu hẹp gọn đúng chữ "m2" */
+  .customer-quote-table thead th.th-client-unit,
+  .cell-client-unit {
+    width: 50px !important;
+    min-width: 46px !important;
+    max-width: 56px !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+  }
+
+  /* Cột 6: Màu sắc - Thu hẹp gọn, không bị kéo giãn 220px */
+  .customer-quote-table thead th.th-client-color,
+  .cell-client-color {
+    width: 88px !important;
+    min-width: 78px !important;
+    max-width: 110px !important;
+    text-align: center !important;
+    white-space: normal !important;
+  }
+
   .client-unit-text,
-  .cell-client-color,
   .client-color-text {
     font-size: 11.5px !important;
     color: #475569 !important;
-    white-space: nowrap !important;
+    line-height: 1.35 !important;
     text-align: center !important;
   }
 
   /* Cột Đơn giá */
   .customer-quote-table thead th.price-head {
     text-align: center !important;
-    min-width: 90px !important;
+    width: 92px !important;
+    min-width: 86px !important;
   }
 
   .cell-client-price,
   .client-price-text,
   .price-val-highlight {
-    font-size: 13px !important;
+    font-size: 12.5px !important;
     font-weight: 800 !important;
     color: #b91c1c !important;
     white-space: nowrap !important;
@@ -4309,7 +4337,7 @@
 
   .pricing-custom-article-box.above-quote-article {
     margin-top: 6px !important;
-    margin-bottom: 14px !important;
+    margin-bottom: 8px !important;
   }
 
   .pricing-custom-article-box.below-quote-article {

@@ -113,6 +113,7 @@ function ProjectCardSlider({ proj, getProjectSlug, formatImgSrc }) {
       {/* Số lượng hình ảnh nếu có nhiều ảnh */}
       {imagesList.length > 1 && (
         <div
+          className="card-photo-counter"
           style={{
             position: "absolute",
             bottom: "10px",
@@ -382,77 +383,112 @@ export default function Projects() {
               <p>Danh sách công trình thực tế đang được cập nhật từ hệ thống.</p>
             </div>
           ) : (
-            <div className="projects-modern-grid">
-              {filteredProjects.map((proj, idx) => (
-                <RevealOnScroll
-                  key={proj.id || proj._id || idx}
-                  animation="fade-up"
-                  delay={(idx % 3) * 120}
-                  className="project-card-reveal-wrapper"
-                >
-                  <div className="project-modern-card">
-                    {/* Card Image Slider (Tự động nhảy ảnh sau 3 giây) */}
-                    <ProjectCardSlider
-                      proj={proj}
-                      getProjectSlug={getProjectSlug}
-                      formatImgSrc={formatImgSrc}
-                    />
+            <>
+              <div className="projects-modern-grid">
+                {filteredProjects.map((proj, idx) => (
+                  <RevealOnScroll
+                    key={proj.id || proj._id || idx}
+                    animation="fade-up"
+                    delay={(idx % 3) * 120}
+                    className="project-card-reveal-wrapper"
+                  >
+                    <div className="project-modern-card">
+                      {/* Card Image Slider (Tự động nhảy ảnh sau 3 giây) */}
+                      <ProjectCardSlider
+                        proj={proj}
+                        getProjectSlug={getProjectSlug}
+                        formatImgSrc={formatImgSrc}
+                      />
 
-                    {/* Card Content */}
-                  <div className="card-content-body">
-                    {/* Location & Completed Date Frame */}
-                    <div className="card-location-row">
-                      <div className="card-location-item">
-                        <MapPin size={15} className="location-pin" />
-                        <span>{proj.location || "Đà Nẵng"}</span>
-                      </div>
-                      {proj.completedDate && (
-                        <div className="card-date-badge">
-                          <Calendar size={13} className="card-date-icon" />
-                          <span>{proj.completedDate}</span>
+                      {/* Card Content */}
+                      <div className="card-content-body">
+                        {/* Location & Completed Date Frame */}
+                        <div className="card-location-row">
+                          <div className="card-location-item">
+                            <MapPin size={15} className="location-pin" />
+                            <span>{proj.location || "Đà Nẵng"}</span>
+                          </div>
+                          {proj.completedDate && (
+                            <div className="card-date-badge">
+                              <Calendar size={13} className="card-date-icon" />
+                              <span>{proj.completedDate}</span>
+                            </div>
+                          )}
                         </div>
-                      )}
+
+                        {/* Title */}
+                        <h3 className="card-project-title">
+                          <Link
+                            to={`/cong-trinh/${getProjectSlug(proj)}`}
+                            style={{ textDecoration: "none", color: "inherit" }}
+                          >
+                            {proj.title}
+                          </Link>
+                        </h3>
+
+                        {/* Description Snippet */}
+                        <p className="card-description-snippet">
+                          {proj.description}
+                        </p>
+
+                        {/* Card Actions Footer */}
+                        <div className="card-action-footer">
+                          <Link
+                            to={`/cong-trinh/${getProjectSlug(proj)}`}
+                            className="btn-card-details"
+                            style={{ textDecoration: "none" }}
+                          >
+                            <span>Chi tiết công trình</span>
+                            <ArrowUpRight size={16} />
+                          </Link>
+
+                          <a
+                            href="tel:0904678323"
+                            className="btn-card-call"
+                            title="Tư vấn công trình tương tự: 0904.678.323"
+                          >
+                            <PhoneCall size={15} />
+                          </a>
+                        </div>
+                      </div>
                     </div>
+                  </RevealOnScroll>
+                ))}
+              </div>
 
-                    {/* Title */}
-                    <h3 className="card-project-title">
-                      <Link
-                        to={`/cong-trinh/${getProjectSlug(proj)}`}
-                        style={{ textDecoration: "none", color: "inherit" }}
-                      >
-                        {proj.title}
-                      </Link>
-                    </h3>
-
-                    {/* Description Snippet */}
-                    <p className="card-description-snippet">
-                      {proj.description}
-                    </p>
-
-                    {/* Card Actions Footer */}
-                    <div className="card-action-footer">
-                      <Link
-                        to={`/cong-trinh/${getProjectSlug(proj)}`}
-                        className="btn-card-details"
-                        style={{ textDecoration: "none" }}
-                      >
-                        <span>Chi tiết công trình</span>
-                        <ArrowUpRight size={16} />
-                      </Link>
-
-                      <a
-                        href="tel:0904678323"
-                        className="btn-card-call"
-                        title="Tư vấn công trình tương tự: 0904.678.323"
-                      >
-                        <PhoneCall size={15} />
-                      </a>
-                    </div>
+              {/* Mobile-only 2-column staggered Masonry editorial layout */}
+              <div className="projects-mobile-masonry">
+                {[0, 1].map((colIdx) => (
+                  <div
+                    key={colIdx}
+                    className={`projects-mobile-masonry-col ${colIdx === 0 ? "col-left" : "col-right"}`}
+                  >
+                    {filteredProjects
+                      .filter((_, idx) => idx % 2 === colIdx)
+                      .map((proj, itemIdx) => (
+                        <RevealOnScroll
+                          key={proj.id || proj._id || `${colIdx}-${itemIdx}`}
+                          animation="fade-up"
+                          delay={(itemIdx % 3) * 80}
+                          className="mobile-masonry-item"
+                        >
+                          <ProjectCardSlider
+                            proj={proj}
+                            getProjectSlug={getProjectSlug}
+                            formatImgSrc={formatImgSrc}
+                          />
+                          <Link
+                            to={`/cong-trinh/${getProjectSlug(proj)}`}
+                            className="mobile-masonry-title"
+                          >
+                            {proj.title}
+                          </Link>
+                        </RevealOnScroll>
+                      ))}
                   </div>
-                </div>
-              </RevealOnScroll>
-            ))}
-            </div>
+                ))}
+              </div>
+            </>
           )}
         </div>
       </section>
@@ -573,9 +609,12 @@ export default function Projects() {
             <div className="cta-left-content">
               <span className="cta-badge">TƯ VẤN & KHẢO SÁT TẬN NƠI</span>
               <h2>Bạn Cần Giải Pháp Cửa Chuẩn Xác Cho Công Trình Của Mình?</h2>
-              <p>
+              <p className="cta-desktop-desc">
                 Đội ngũ kỹ thuật BOSS Đà Nẵng sẵn sàng đến trực tiếp công trình của bạn trong vòng 
                 <strong> 30 phút</strong> để khảo sát mặt bằng, đo đạc thông số và gửi báo giá tối ưu nhất.
+              </p>
+              <p className="cta-mobile-summary">
+                Khảo sát sau <strong>30 phút</strong> • Miễn phí 100% • Bảo hành đến 5 năm
               </p>
               <div className="cta-features-list">
                 <div className="cta-feat-item">
@@ -610,11 +649,13 @@ export default function Projects() {
                   className="btn-cta-zalo"
                 >
                   <MessageCircle size={18} />
-                  <span>Chat Zalo Nhận Báo Giá</span>
+                  <span className="cta-btn-label-desktop">Chat Zalo Nhận Báo Giá</span>
+                  <span className="cta-btn-label-mobile">Chat Zalo</span>
                 </a>
 
                 <Link to="/lien-he" className="btn-cta-contact">
-                  <span>Gửi Yêu Cầu Khảo Sát</span>
+                  <span className="cta-btn-label-desktop">Gửi Yêu Cầu Khảo Sát</span>
+                  <span className="cta-btn-label-mobile">Gửi Khảo Sát</span>
                   <ArrowUpRight size={18} />
                 </Link>
               </div>

@@ -20,6 +20,25 @@ import RevealOnScroll from "../components/RevealOnScroll";
 import OtherDoorPricingTable from "../components/OtherDoorPricingTable";
 import "./Pricing.css";
 
+const extractPlainExcerpt = (raw) => {
+  if (!raw || typeof raw !== "string") return "";
+  let text = raw;
+  if (typeof DOMParser !== "undefined") {
+    try {
+      const spaced = raw
+        .replace(/<\/(p|div|li|h[1-6]|tr)>/gi, "</$1> ")
+        .replace(/<br\s*\/?>/gi, " ");
+      const doc = new DOMParser().parseFromString(spaced, "text/html");
+      text = doc?.body?.textContent || "";
+    } catch (e) {
+      text = raw.replace(/<[^>]*>?/gm, " ");
+    }
+  } else {
+    text = raw.replace(/<[^>]*>?/gm, " ");
+  }
+  return text.replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim();
+};
+
 export default function Pricing() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -101,9 +120,11 @@ export default function Pricing() {
     if (adminPriceQuotes && adminPriceQuotes.length > 0) {
       return adminPriceQuotes.map((q) => {
         const title = q.productTitle || q.title || "Bảng giá cửa cuốn BossDoor 2026";
+        const plainAbove = extractPlainExcerpt(q.articleAbove);
+        const plainBelow = extractPlainExcerpt(q.articleBelow);
         const excerpt =
-          q.articleAbove ||
-          q.articleBelow ||
+          plainAbove ||
+          plainBelow ||
           "Bảng báo giá kỹ thuật chi tiết phân tầng theo diện tích thi công tại Đà Nẵng.";
         const thumb =
           q.image ||
