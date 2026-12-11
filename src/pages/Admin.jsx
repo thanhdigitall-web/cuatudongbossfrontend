@@ -1062,51 +1062,54 @@ export default function Admin() {
         shortDesc = plainText.length > 180 ? plainText.substring(0, 180) + "..." : plainText;
       }
 
+      const isValidMongoId = (id) => typeof id === "string" && /^[0-9a-fA-F]{24}$/.test(id.trim());
       const tempId = editingProject ? (editingProject._id || editingProject.id) : `proj-${Date.now()}`;
-      const payload = {
+      const apiPayload = {
         ...projectForm,
-        _id: tempId,
-        id: tempId,
         image: primaryImage,
         images: currentImages.length > 0 ? currentImages : [primaryImage],
         gallery: currentImages.length > 0 ? currentImages : [primaryImage],
         description: shortDesc || "Công trình thi công lắp đặt hoàn thiện bởi BOSS Đà Nẵng.",
         content: contentHtml
       };
+      delete apiPayload._id;
+      delete apiPayload.id;
+
+      const payload = {
+        ...apiPayload,
+        _id: tempId,
+        id: tempId
+      };
 
       let apiSavedItem = null;
+      let syncedToServer = false;
+      let apiErrorMsg = "";
       const backendBase = import.meta.env.VITE_API_URL || "";
       if (backendBase) {
         try {
-          if (editingProject) {
-            const editId = editingProject._id || editingProject.id;
-            const res = await fetch(`${backendBase}/api/projects/${editId}`, {
-              method: "PUT",
+          const editId = editingProject ? String(editingProject._id || editingProject.id || "").trim() : "";
+          const canUpdateOnServer = Boolean(editingProject && isValidMongoId(editId));
+          const res = await fetch(
+            canUpdateOnServer ? `${backendBase}/api/projects/${editId}` : `${backendBase}/api/projects`,
+            {
+              method: canUpdateOnServer ? "PUT" : "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(payload)
-            });
-            if (res.ok) {
-              const resJson = await res.json();
-              if (resJson && resJson.success && resJson.data) {
-                apiSavedItem = resJson.data;
-              }
+              body: JSON.stringify(apiPayload)
             }
+          );
+          const resJson = await res.json().catch(() => null);
+          if (res.ok && resJson && resJson.success && resJson.data) {
+            apiSavedItem = resJson.data;
+            syncedToServer = true;
           } else {
-            const res = await fetch(`${backendBase}/api/projects`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(payload)
-            });
-            if (res.ok) {
-              const resJson = await res.json();
-              if (resJson && resJson.success && resJson.data) {
-                apiSavedItem = resJson.data;
-              }
-            }
+            apiErrorMsg = resJson?.message || `HTTP ${res.status}`;
           }
         } catch (apiErr) {
+          apiErrorMsg = apiErr.message || "Mất kết nối backend";
           console.warn("Project API error, falling back to local save:", apiErr);
         }
+      } else {
+        syncedToServer = true;
       }
 
       const nowIso = new Date().toISOString();
@@ -1133,9 +1136,14 @@ export default function Admin() {
 
       setProjects(updated);
       localStorage.setItem("boss_admin_projects", JSON.stringify(updated));
+      window.dispatchEvent(new CustomEvent("boss_projects_updated", { detail: updated }));
       setShowProjectForm(false);
       setEditingProject(null);
-      showToast(editingProject ? "✨ Đã cập nhật bài viết công trình thành công!" : "🎉 Đã thêm và đăng bài viết công trình thành công!");
+      if (syncedToServer) {
+        showToast(editingProject ? "✨ Đã cập nhật bài viết công trình thành công!" : "🎉 Đã thêm và đăng bài viết công trình thành công!");
+      } else {
+        showToast(`⚠️ Đã lưu tạm trên trình duyệt, chưa lưu lên MongoDB (${apiErrorMsg || "lỗi server"})`);
+      }
     } catch (err) {
       console.error("Project Submit Error:", err);
       showToast("❌ Có lỗi xảy ra khi lưu bài viết công trình.");
@@ -1145,14 +1153,18 @@ export default function Admin() {
   const handleDeleteProject = async (id) => {
     if (!window.confirm("Bạn có chắc muốn xóa công trình này?")) return;
     try {
-      await fetch(`${import.meta.env.VITE_API_URL}/api/projects/${id}`, { method: "DELETE" }).catch(() => null);
-      const updated = projects.filter(p => p._id !== id);
+      const isValidMongoId = typeof id === "string" && /^[0-9a-fA-F]{24}$/.test(id.trim());
+      if (isValidMongoId && import.meta.env.VITE_API_URL) {
+        await fetch(`${import.meta.env.VITE_API_URL}/api/projects/${id}`, { method: "DELETE" }).catch(() => null);
+      }
+      const updated = projects.filter((p) => String(p._id || p.id) !== String(id));
       setProjects(updated);
       localStorage.setItem("boss_admin_projects", JSON.stringify(updated));
+      window.dispatchEvent(new CustomEvent("boss_projects_updated", { detail: updated }));
       showToast("🗑️ Đã xóa công trình thành công!");
     } catch (err) {
       console.error("Delete project error:", err);
-      const updated = projects.filter(p => p._id !== id);
+      const updated = projects.filter((p) => String(p._id || p.id) !== String(id));
       setProjects(updated);
       localStorage.setItem("boss_admin_projects", JSON.stringify(updated));
       showToast("🗑️ Đã xóa công trình!");
@@ -2818,7 +2830,33 @@ export default function Admin() {
                               {pr.completedDate || (pr.createdAt ? new Date(pr.createdAt).toLocaleDateString("vi-VN") : "—")}
                             </span>
                           </td>
-                          <td style={{ maxWidth: 280, fontSize: "0.85rem", color: "#94a3b8" }}>{pr.description}</td>
+                          <td>
+                            <div
+                              style={{
+                                minWidth: 190,
+                                maxWidth: 260,
+                                fontSize: "0.85rem",
+                                color: "#94a3b8",
+                                lineHeight: 1.45,
+                                display: "-webkit-box",
+                                WebkitLineClamp: 3,
+                                WebkitBoxOrient: "vertical",
+                                overflow: "hidden",
+                                textOverflow: "ellipsis"
+                              }}
+                              title={
+                                (pr.description || "")
+                                  .replace(/<[^>]+>/g, " ")
+                                  .replace(/\s+/g, " ")
+                                  .trim()
+                              }
+                            >
+                              {(pr.description || "")
+                                .replace(/<[^>]+>/g, " ")
+                                .replace(/\s+/g, " ")
+                                .trim() || "—"}
+                            </div>
+                          </td>
                           <td>
                             <button
                               className="btn-action-icon edit"
@@ -2839,7 +2877,7 @@ export default function Admin() {
                       ))
                     ) : (
                       <tr>
-                        <td colSpan="6" style={{ textAlign: "center", padding: "2rem" }}>
+                        <td colSpan="7" style={{ textAlign: "center", padding: "2rem" }}>
                           Chưa có công trình nào phù hợp với tìm kiếm.
                         </td>
                       </tr>
