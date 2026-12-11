@@ -1682,7 +1682,7 @@
   display: flex;
   gap: 20px;
   width: max-content;
-  animation: relatedProductMarqueeLeftToRight 32s linear infinite;
+  animation: relatedProductMarqueeLeftToRight 58s linear infinite;
   will-change: transform;
 }
 
@@ -2702,7 +2702,7 @@
 
   .related-products-marquee-track {
     gap: 12px !important;
-    animation-duration: 22s !important;
+    animation-duration: 42s !important;
   }
 
   .related-products-marquee-track .related-product-card {
