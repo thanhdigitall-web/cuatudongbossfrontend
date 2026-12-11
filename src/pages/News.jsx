@@ -4,7 +4,6 @@ import { ChevronRight, Calendar, ArrowRight } from 'lucide-react';
 import RevealOnScroll from '../components/RevealOnScroll';
 import { getNewsSlug } from '../utils/slug';
 import { sortByNewest } from '../utils/sortHelper';
-import { DEFAULT_NEWS } from '../data/defaultNews';
 import './News.css';
 
 const News = () => {
@@ -24,7 +23,7 @@ const News = () => {
       } catch (_) {}
 
       try {
-        const response = await fetch(`${import.meta.env.VITE_API_URL}/api/news`);
+        const response = await fetch(`${import.meta.env.VITE_API_URL}/api/news`, { cache: 'no-store' });
         if (response.ok) {
           const json = await response.json();
           if (json.success && Array.isArray(json.data) && json.data.length > 0) {
@@ -34,10 +33,6 @@ const News = () => {
               const lnId = String(ln._id || ln.id || "");
               const exists = merged.some((m) => String(m._id || m.id || "") === lnId || (m.slug && m.slug === ln.slug));
               if (!exists) merged.push(ln);
-            });
-            DEFAULT_NEWS.forEach((sample) => {
-              const exists = merged.some((m) => String(m._id || m.id || "") === sample._id || m.slug === sample.slug);
-              if (!exists) merged.push(sample);
             });
             merged.sort(sortByNewest);
             setNewsList(merged);
@@ -50,10 +45,6 @@ const News = () => {
       }
 
       const merged = [...localNews];
-      DEFAULT_NEWS.forEach((sample) => {
-        const exists = merged.some((m) => String(m._id || m.id || "") === sample._id || m.slug === sample.slug);
-        if (!exists) merged.push(sample);
-      });
       merged.sort(sortByNewest);
       setNewsList(merged);
       setLoading(false);

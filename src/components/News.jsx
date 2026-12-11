@@ -4,7 +4,6 @@ import { ArrowRight, Headphones, Phone } from "lucide-react";
 import RevealOnScroll from "./RevealOnScroll";
 import { getNewsSlug } from "../utils/slug";
 import { sortByNewest } from "../utils/sortHelper";
-import { DEFAULT_NEWS } from "../data/defaultNews";
 
 export default function News() {
   const [newsList, setNewsList] = useState([]);
@@ -25,23 +24,15 @@ export default function News() {
       // 1. Nạp ngay từ LocalStorage nếu có để hiển thị tức thì
       if (localNews.length > 0) {
         const mergedInitial = [...localNews];
-        DEFAULT_NEWS.forEach((sample) => {
-          const exists = mergedInitial.some(
-            (m) => String(m._id || m.id || "") === sample._id || m.slug === sample.slug
-          );
-          if (!exists) mergedInitial.push(sample);
-        });
         mergedInitial.sort(sortByNewest);
         setNewsList(mergedInitial);
-      } else {
-        setNewsList(DEFAULT_NEWS);
       }
 
       // 2. Fetch từ API Backend để đồng bộ dữ liệu mới nhất
       try {
         const backendBase = import.meta.env.VITE_API_URL || "";
         const endpoint = backendBase ? `${backendBase}/api/news` : `/api/news`;
-        const response = await fetch(endpoint);
+        const response = await fetch(endpoint, { cache: "no-store" });
         if (response.ok) {
           const json = await response.json();
           if (json.success && Array.isArray(json.data) && json.data.length > 0) {
@@ -54,18 +45,12 @@ export default function News() {
               );
               if (!exists) merged.push(ln);
             });
-            DEFAULT_NEWS.forEach((sample) => {
-              const exists = merged.some(
-                (m) => String(m._id || m.id || "") === sample._id || m.slug === sample.slug
-              );
-              if (!exists) merged.push(sample);
-            });
             merged.sort(sortByNewest);
             setNewsList(merged);
           }
         }
       } catch (_) {
-        // API offline -> đã có LocalStorage / DEFAULT_NEWS fallback an toàn
+        // API offline -> dùng LocalStorage
       }
     };
 
@@ -96,16 +81,18 @@ export default function News() {
     };
   }, []);
 
-  // Nạp danh sách tin tức từ Database / LocalStorage / Mặc định
-  const sourceList = newsList && newsList.length > 0 ? newsList : DEFAULT_NEWS;
+  // Nạp danh sách tin tức thật từ Database / LocalStorage
+  const sourceList = Array.isArray(newsList) ? newsList : [];
 
   // Chuẩn bị danh sách chạy marquee: đảm bảo tối thiểu 5-6 bài để track đủ dài chạy liên tục
   let baseList = [...sourceList];
-  while (baseList.length < 5) {
-    baseList = [...baseList, ...sourceList];
+  if (sourceList.length > 0) {
+    while (baseList.length < 5) {
+      baseList = [...baseList, ...sourceList];
+    }
   }
   // Nhân đôi track để tạo hiệu ứng vòng tuần hoàn 0% -> -50% hoàn hảo
-  const marqueeNews = [...baseList, ...baseList];
+  const marqueeNews = sourceList.length > 0 ? [...baseList, ...baseList] : [];
 
   return (
     <>
@@ -121,40 +108,46 @@ export default function News() {
             </div>
 
             <div className="news-cards-wrapper">
-              <div className="news-cards">
-                {marqueeNews.map((news, index) => {
-                  const slug = getNewsSlug(news);
+              {marqueeNews.length > 0 ? (
+                <div className="news-cards">
+                  {marqueeNews.map((news, index) => {
+                    const slug = getNewsSlug(news);
 
-                  return (
-                    <div
-                      key={`${news._id || news.id || index}-${index}`}
-                      className="news-card"
-                    >
-                      <Link to={`/tin-tuc/${slug}`} className="news-card-img-link" title={news.title}>
-                        <img
-                          src={
-                            news.image ||
-                            "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=600&q=80"
-                          }
-                          alt={news.title}
-                          loading="lazy"
-                        />
-                      </Link>
-                      <div className="news-content">
-                        <span className="news-date">{news.date || "Mới cập nhật"}</span>
-                        <h3 className="news-card-title">
-                          <Link to={`/tin-tuc/${slug}`} title={news.title}>
-                            {news.title}
-                          </Link>
-                        </h3>
-                        <Link to={`/tin-tuc/${slug}`} className="news-link">
-                          XEM THÊM <ArrowRight size={14} />
+                    return (
+                      <div
+                        key={`${news._id || news.id || index}-${index}`}
+                        className="news-card"
+                      >
+                        <Link to={`/tin-tuc/${slug}`} className="news-card-img-link" title={news.title}>
+                          <img
+                            src={
+                              news.image ||
+                              "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=600&q=80"
+                            }
+                            alt={news.title}
+                            loading="lazy"
+                          />
                         </Link>
+                        <div className="news-content">
+                          <span className="news-date">{news.date || "Mới cập nhật"}</span>
+                          <h3 className="news-card-title">
+                            <Link to={`/tin-tuc/${slug}`} title={news.title}>
+                              {news.title}
+                            </Link>
+                          </h3>
+                          <Link to={`/tin-tuc/${slug}`} className="news-link">
+                            XEM THÊM <ArrowRight size={14} />
+                          </Link>
+                        </div>
                       </div>
-                    </div>
-                  );
-                })}
-              </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div style={{ padding: "28px 16px", color: "#64748b", fontSize: "14px" }}>
+                  Chưa có bài viết tin tức nào.
+                </div>
+              )}
             </div>
           </RevealOnScroll>
 
