@@ -780,18 +780,177 @@
   background: #003623;
 }
 
-/* RESPONSIVE */
+/* RESPONSIVE - GIỮ NGUYÊN DESKTOP (> 768px), TINH CHỈNH CỠ CHỮ & KHOẢNG CÁCH CHO MOBILE */
 @media (max-width: 768px) {
-  .word-document-page-sheet {
-    padding: 24px 18px;
+  .admin-word-article-editor-card {
+    border-radius: 12px;
+  }
+  .word-editor-sticky-navbar {
+    top: 58px !important;
+    border-top-left-radius: 12px;
+    border-top-right-radius: 12px;
   }
   .word-editor-top-bar {
     flex-direction: column;
     align-items: flex-start;
+    padding: 12px 14px;
+    gap: 10px;
+  }
+  .top-bar-left h2 {
+    font-size: 14.5px;
+    line-height: 1.3;
+    margin-bottom: 2px;
+  }
+  .top-bar-sub {
+    font-size: 11.5px;
+    line-height: 1.4;
   }
   .top-bar-actions {
     width: 100%;
-    justify-content: flex-start;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .btn-word-preview,
+  .btn-word-reset,
+  .btn-word-save {
+    font-size: 11.5px;
+    padding: 7px 6px;
+    justify-content: center;
+    border-radius: 7px;
+    white-space: nowrap;
+  }
+  .word-editor-category-strip {
+    padding: 9px 14px;
+    gap: 8px;
+  }
+  .strip-label {
+    font-size: 11.5px;
+  }
+  .strip-pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    width: 100%;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .strip-pills::-webkit-scrollbar {
+    display: none;
+  }
+  .cat-pill-btn {
+    flex-shrink: 0;
+    padding: 5px 10px;
+    gap: 5px;
+    border-radius: 7px;
+  }
+  .cat-pill-btn .pill-name {
+    font-size: 11.5px;
+  }
+  .cat-pill-btn .pill-badge {
+    font-size: 9.5px;
+    padding: 1.5px 5px;
+  }
+  .word-editor-toolbar {
+    padding: 6px 10px;
+    gap: 4px;
+  }
+  .word-editor-toolbar .toolbar-select {
+    height: 28px;
+    font-size: 11.5px;
+    padding: 0 6px;
+  }
+  .word-editor-toolbar .tb-btn,
+  .word-editor-toolbar .tb-btn-special {
+    height: 28px;
+    min-width: 28px;
+    padding: 0 7px;
+    font-size: 11.5px;
+  }
+  .word-editor-toolbar .tb-color-picker-label {
+    height: 28px;
+    width: 28px;
+  }
+  .word-editor-toolbar .toolbar-group.ml-auto {
+    margin-left: 0;
+  }
+  .word-canvas-outer-wrapper {
+    padding: 10px 6px;
+    min-height: 420px;
+  }
+  .word-document-page-sheet {
+    padding: 16px 14px;
+    min-height: 400px;
+  }
+  .sheet-h1-row {
+    margin-bottom: 10px;
+  }
+  .sheet-h1-input {
+    font-size: 17.5px;
+    line-height: 1.35;
+  }
+  .sheet-h1-divider {
+    margin-bottom: 14px;
+  }
+  .wysiwyg-content-editable-area {
+    font-size: 14px;
+    line-height: 1.68;
+    min-height: 360px;
+  }
+  .wysiwyg-content-editable-area p,
+  .wysiwyg-content-editable-area li,
+  .wysiwyg-content-editable-area p span,
+  .wysiwyg-content-editable-area li span {
+    font-size: 14px !important;
+    line-height: 1.68 !important;
+  }
+  .wysiwyg-content-editable-area h1 {
+    font-size: 18px !important;
+    margin: 16px 0 8px;
+  }
+  .wysiwyg-content-editable-area h2 {
+    font-size: 16.5px !important;
+    margin: 18px 0 8px;
+    padding-left: 10px;
+  }
+  .wysiwyg-content-editable-area h3 {
+    font-size: 15px !important;
+    margin: 14px 0 6px;
+  }
+  .wysiwyg-content-editable-area h4 {
+    font-size: 14.5px !important;
+    margin: 12px 0 6px;
+  }
+  .wysiwyg-content-editable-area table {
+    display: block;
+    overflow-x: auto;
+    font-size: 12.5px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .wysiwyg-content-editable-area th,
+  .wysiwyg-content-editable-area td {
+    padding: 7px 9px;
+  }
+  .word-html-source-area {
+    font-size: 12px;
+    padding: 12px;
+    min-height: 360px;
+  }
+  .word-bottom-status-bar {
+    padding: 10px 12px;
+    gap: 8px;
+    border-bottom-left-radius: 12px;
+    border-bottom-right-radius: 12px;
+  }
+  .status-stats {
+    font-size: 11.5px;
+    gap: 6px;
+  }
+  .btn-word-save-bottom {
+    width: 100%;
+    justify-content: center;
+    font-size: 12.5px;
+    padding: 9px 14px;
   }
   .seo-drawer-grid {
     grid-template-columns: 1fr;

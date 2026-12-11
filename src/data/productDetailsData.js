@@ -639,9 +639,53 @@ export const EXTENDED_PRODUCT_MAP = {
   }
 };
 
+// Chuyển đổi mảng/chuỗi specs từ Admin thành danh sách hàng cho bảng "THÔNG SỐ CƠ BẢN NHANH"
+function parseAdminSpecsToQuickSpecs(specsInput, productCode) {
+  let rawList = [];
+  if (Array.isArray(specsInput)) {
+    rawList = specsInput;
+  } else if (typeof specsInput === "string" && specsInput.trim()) {
+    rawList = specsInput.split(",");
+  }
+
+  const cleaned = rawList
+    .map((item) => (typeof item === "string" ? item.trim() : ""))
+    .filter(Boolean);
+
+  if (cleaned.length === 0) return [];
+
+  const rows = [];
+  if (productCode) {
+    rows.push({ label: "Mã sản phẩm", value: productCode });
+  }
+
+  cleaned.forEach((entry, idx) => {
+    const colonIdx = entry.indexOf(":");
+    if (colonIdx > 0) {
+      const label = entry.slice(0, colonIdx).trim();
+      const value = entry.slice(colonIdx + 1).trim();
+      if (label && value) {
+        rows.push({ label, value });
+        return;
+      }
+    }
+    const lower = entry.toLowerCase();
+    const fallbackLabel = lower.includes("bảo hành")
+      ? "Bảo hành"
+      : cleaned.length === 1
+        ? "Thông số kỹ thuật"
+        : `Thông số ${idx + 1}`;
+    rows.push({ label: fallbackLabel, value: entry });
+  });
+
+  return rows;
+}
+
 // Generic generator for any product not explicitly mapped above
 export function getProductExtendedDetails(product) {
   if (!product) return null;
+
+  const adminQuickSpecs = parseAdminSpecsToQuickSpecs(product.specs, product.code);
 
   const rawCode = (product.code || "").toUpperCase().trim();
   const idStr = String(product.id || "").trim();
@@ -736,7 +780,7 @@ export function getProductExtendedDetails(product) {
       gallery: resolvedGallery,
       quickSpecs: (Array.isArray(product.quickSpecs) && product.quickSpecs.length > 0)
         ? product.quickSpecs
-        : defaultQuickSpecs,
+        : (adminQuickSpecs.length > 0 ? adminQuickSpecs : defaultQuickSpecs),
       sectionA: {
         intro: product.details || product.description || template.sectionA.intro,
         origin: "Chính hãng Boss Đà Nẵng phân phối và bảo hành tận nơi.",
@@ -791,11 +835,13 @@ export function getProductExtendedDetails(product) {
 
   const matchedQuickSpecs = (Array.isArray(product.quickSpecs) && product.quickSpecs.length > 0)
     ? product.quickSpecs
-    : (matched.quickSpecs || [
-        { label: "Mã sản phẩm", value: product.code || matched.code },
-        { label: "Tên dòng sản phẩm", value: product.title || matched.title },
-        { label: "Bảo hành", value: "5 - 10 năm chính hãng Boss Đà Nẵng" }
-      ]);
+    : (adminQuickSpecs.length > 0
+      ? adminQuickSpecs
+      : (matched.quickSpecs || [
+          { label: "Mã sản phẩm", value: product.code || matched.code },
+          { label: "Tên dòng sản phẩm", value: product.title || matched.title },
+          { label: "Bảo hành", value: "5 - 10 năm chính hãng Boss Đà Nẵng" }
+        ]));
 
   return {
     ...matched,

@@ -168,6 +168,7 @@ export default function Admin() {
   const [showServiceForm, setShowServiceForm] = useState(false);
   const [editingService, setEditingService] = useState(null);
   const serviceFormRef = useRef(null);
+  const productArticleEditorRef = useRef(null);
   const [isUploadingServiceImg, setIsUploadingServiceImg] = useState(false);
   const [isUploadingProductImg, setIsUploadingProductImg] = useState(false);
   const [isUploadingProjectImg, setIsUploadingProjectImg] = useState(false);
@@ -649,7 +650,10 @@ export default function Admin() {
 
   const handleSaveProductFromEditor = async (payload) => {
     try {
-      if (!payload.description || payload.description.includes("là giải pháp tối ưu cho những ai đang tìm kiếm")) {
+      const liveExcerpt = productArticleEditorRef.current?.getArticleExcerpt?.();
+      if (liveExcerpt) {
+        payload.description = liveExcerpt;
+      } else if (!payload.description || payload.description.includes("là giải pháp tối ưu cho những ai đang tìm kiếm")) {
         const articleExcerpt = getProductCardDescription(payload);
         if (articleExcerpt) payload.description = articleExcerpt;
       }
@@ -670,6 +674,10 @@ export default function Admin() {
         });
         data = await res.json();
         if (data.success) {
+          const articleRes = productArticleEditorRef.current?.saveArticleForProduct
+            ? await productArticleEditorRef.current.saveArticleForProduct(data.data)
+            : { success: true };
+
           setProducts(prev => {
             const updated = prev.map(p => p._id === cleanPayload._id ? data.data : p);
             try {
@@ -678,7 +686,11 @@ export default function Admin() {
             } catch (e) { }
             return updated;
           });
-          showToast("✨ Đã cập nhật thông tin sản phẩm thành công!");
+          if (articleRes && articleRes.success === false) {
+            showToast("⚠️ Đã lưu thông tin sản phẩm, nhưng mô tả chưa đồng bộ được lên server!");
+          } else {
+            showToast("✨ Đã lưu toàn bộ thông tin sản phẩm & bài viết mô tả thành công!");
+          }
         } else {
           showToast(`❌ Lỗi: ${data.message || "Không thể cập nhật sản phẩm"}`);
         }
@@ -690,6 +702,10 @@ export default function Admin() {
         });
         data = await res.json();
         if (data.success) {
+          const articleRes = productArticleEditorRef.current?.saveArticleForProduct
+            ? await productArticleEditorRef.current.saveArticleForProduct(data.data)
+            : { success: true };
+
           setProducts(prev => {
             const updated = [data.data, ...prev];
             try {
@@ -698,7 +714,11 @@ export default function Admin() {
             } catch (e) { }
             return updated;
           });
-          showToast("🎉 Thêm sản phẩm mới thành công!");
+          if (articleRes && articleRes.success === false) {
+            showToast("⚠️ Đã thêm sản phẩm mới, nhưng mô tả chưa đồng bộ được lên server!");
+          } else {
+            showToast("🎉 Đã thêm sản phẩm mới & lưu bài viết mô tả thành công!");
+          }
         } else {
           showToast(`❌ Lỗi: ${data.message || "Không thể tạo sản phẩm"}`);
         }
@@ -2496,36 +2516,21 @@ export default function Admin() {
           {/* TAB 2: PRODUCTS (QUẢN LÝ DANH MỤC & SOẠN BÀI CHI TIẾT WORD) */}
           {activeTab === "products" && (
             <div className="product-management-wrapper">
-              {/* THANH ĐIỀU HƯỚNG PHÂN HỆ QUẢN LÝ SẢN PHẨM */}
-              <div className="product-subnav-bar">
-                <button
-                  type="button"
-                  className={`product-subnav-btn ${productSubTab === "list" ? "active" : ""}`}
-                  onClick={() => setProductSubTab("list")}
-                >
-                  <Package size={17} />
-                  <span className="desktop-subnav-text">Danh Mục Sản Phẩm</span>
-                  <span className="mobile-subnav-text">Danh Mục SP</span>
-                  <span className="subnav-count-pill">{products.length}</span>
-                </button>
-
-                <button
-                  type="button"
-                  className={`product-subnav-btn ${productSubTab === "editor" ? "active" : ""}`}
-                  onClick={() => {
-                    setProductSubTab("editor");
-                  }}
-                >
-                  <FileEdit size={17} />
-                  <span className="desktop-subnav-text">Soạn Bài Chi Tiết SP & SEO (Word)</span>
-                  <span className="mobile-subnav-text">Soạn Bài Viết</span>
-                  {editingArticleCode && (
-                    <span className="subnav-active-code-pill">
-                      {editingArticleCode === "NEW" ? "✨ TẠO MỚI" : editingArticleCode}
-                    </span>
-                  )}
-                </button>
-              </div>
+              {/* THANH QUAY LẠI DANH SÁCH KHI ĐANG CHỈNH SỬA SẢN PHẨM */}
+              {productSubTab === "editor" && (
+                <div className="product-subnav-bar">
+                  <button
+                    type="button"
+                    className="product-subnav-btn"
+                    onClick={() => setProductSubTab("list")}
+                  >
+                    <ArrowLeft size={17} />
+                    <span className="desktop-subnav-text">Quay lại Danh Mục Sản Phẩm</span>
+                    <span className="mobile-subnav-text">Danh Mục SP</span>
+                    <span className="subnav-count-pill">{products.length}</span>
+                  </button>
+                </div>
+              )}
 
               {/* PHÂN HỆ 1: BẢNG DANH MỤC SẢN PHẨM */}
               {productSubTab === "list" && (
@@ -2583,17 +2588,11 @@ export default function Admin() {
                                 onClick={() => {
                                   setEditingArticleCode(p.code);
                                   setProductSubTab("editor");
+                                  window.scrollTo({ top: 0, behavior: "smooth" });
                                 }}
-                                title={`Soạn bài viết chi tiết Word cho ${p.code}`}
+                                title={`Chỉnh sửa sản phẩm & bài viết cho ${p.code}`}
                               >
                                 <FileEdit size={16} />
-                              </button>
-                              <button
-                                className="btn-action-icon edit"
-                                onClick={() => handleOpenEditProduct(p)}
-                                title="Sửa thông tin sản phẩm"
-                              >
-                                <Edit size={16} />
                               </button>
                               <button
                                 className="btn-action-icon delete"
@@ -2652,21 +2651,12 @@ export default function Admin() {
                               onClick={() => {
                                 setEditingArticleCode(p.code);
                                 setProductSubTab("editor");
+                                window.scrollTo({ top: 0, behavior: "smooth" });
                               }}
-                              title={`Soạn bài chi tiết cho ${p.code}`}
+                              title={`Chỉnh sửa sản phẩm & bài viết cho ${p.code}`}
                             >
                               <FileEdit size={14} />
-                              <span>Soạn bài</span>
-                            </button>
-
-                            <button
-                              type="button"
-                              className="card-action-btn card-action-edit"
-                              onClick={() => handleOpenEditProduct(p)}
-                              title="Sửa thông tin sản phẩm"
-                            >
-                              <Edit size={14} />
-                              <span>Sửa</span>
+                              <span>Chỉnh sửa</span>
                             </button>
 
                             <button
@@ -2695,7 +2685,7 @@ export default function Admin() {
                 <div className="product-editor-subtab-layout">
                   {/* KHUNG THÔNG TIN CƠ BẢN SẢN PHẨM (ẢNH 1 NẰM DƯỚI ẢNH 2, NGOÀI WORD) */}
                   <AdminProductQuickInfoCard
-                    currentProductCode={editingArticleCode || (products[0]?.code) || "BEC.5810"}
+                    currentProductCode={editingArticleCode || (products[0]?.code) || "NEW"}
                     onSelectProductCode={(code) => setEditingArticleCode(code)}
                     dbProducts={products}
                     onSaveProduct={handleSaveProductFromEditor}
@@ -2705,8 +2695,9 @@ export default function Admin() {
 
                   {/* TRÌNH SOẠN BÀI VIẾT CHI TIẾT & SEO (WORD) */}
                   <AdminProductArticleEditor
+                    ref={productArticleEditorRef}
                     showToast={showToast}
-                    initialProductCode={editingArticleCode || (products[0]?.code) || "BEC.5810"}
+                    initialProductCode={editingArticleCode || (products[0]?.code) || "NEW"}
                     onBackToProducts={() => setProductSubTab("list")}
                     dbProducts={products}
                     onSelectProduct={(code) => setEditingArticleCode(code)}
@@ -3530,15 +3521,20 @@ export default function Admin() {
           {activeTab === "article-editor" && (
             <div className="product-editor-subtab-layout">
               <AdminProductQuickInfoCard
-                currentProductCode={editingArticleCode || (products[0]?.code) || "BEC.5810"}
+                currentProductCode={editingArticleCode || (products[0]?.code) || "NEW"}
                 onSelectProductCode={(code) => setEditingArticleCode(code)}
                 dbProducts={products}
                 onSaveProduct={handleSaveProductFromEditor}
                 showToast={showToast}
+                onBackToList={() => {
+                  setActiveTab("products");
+                  setProductSubTab("list");
+                }}
               />
               <AdminProductArticleEditor
+                ref={productArticleEditorRef}
                 showToast={showToast}
-                initialProductCode={editingArticleCode || (products[0]?.code) || "BEC.5810"}
+                initialProductCode={editingArticleCode || (products[0]?.code) || "NEW"}
                 onBackToProducts={() => {
                   setActiveTab("products");
                   setProductSubTab("list");

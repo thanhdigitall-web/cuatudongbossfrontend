@@ -65,6 +65,26 @@
   box-shadow: 0 4px 12px rgba(0, 77, 50, 0.18);
 }
 
+.current-product-editor-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #004d32;
+  flex-wrap: wrap;
+}
+
+.current-product-chip {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #0f172a;
+  padding: 5px 12px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
 .product-selector-group {
   display: flex;
   align-items: center;
@@ -176,6 +196,17 @@
 
 .btn-header-action.warning:hover {
   background: #fde68a;
+}
+
+.btn-header-action.danger {
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+}
+
+.btn-header-action.danger:hover {
+  background: #fee2e2;
+  border-color: #fca5a5;
 }
 
 .btn-header-action.draft-btn {
@@ -1350,7 +1381,27 @@
   }
 
   /* Xếp dọc Label và Select để không bị chen chúc, không bị ngắt 4 dòng */
-  .product-selector-group {
+  .current-product-editor-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #004d32;
+  flex-wrap: wrap;
+}
+
+.current-product-chip {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #0f172a;
+  padding: 5px 12px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.product-selector-group {
     flex-direction: column !important;
     align-items: stretch !important;
     gap: 4px !important;
@@ -1542,6 +1593,124 @@
     font-size: 12.5px !important;
     padding: 6px 10px !important;
   }
+}
+
+.wysiwyg-content-editable-area img,
+.editor-image-figure img {
+  cursor: pointer;
+  transition: outline 0.15s ease, box-shadow 0.15s ease;
+}
+
+.wysiwyg-content-editable-area img.img-selected {
+  outline: 3px solid #10b981 !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.22) !important;
+}
+
+.product-img-resizer-toolbar {
+  position: fixed;
+  transform: translateX(-50%);
+  z-index: 999999;
+  background: rgba(15, 23, 42, 0.96);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  border-radius: 12px;
+  padding: 7px 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  max-width: calc(100vw - 24px);
+  color: #f8fafc;
+}
+
+.product-img-resizer-toolbar .img-toolbar-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #f5bd20;
+  white-space: nowrap;
+}
+
+.product-img-resizer-toolbar .img-size-buttons,
+.product-img-resizer-toolbar .img-adjust-group,
+.product-img-resizer-toolbar .img-align-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.product-img-resizer-toolbar .size-pill-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #e2e8f0;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.product-img-resizer-toolbar .size-pill-btn:hover {
+  background: rgba(16, 185, 129, 0.25);
+  border-color: #10b981;
+  color: #ffffff;
+}
+
+.product-img-resizer-toolbar .size-pill-btn.active {
+  background: #10b981;
+  border-color: #10b981;
+  color: #ffffff;
+}
+
+.product-img-resizer-toolbar .img-btn-adjust,
+.product-img-resizer-toolbar .img-btn-align {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #e2e8f0;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.product-img-resizer-toolbar .img-btn-adjust:hover,
+.product-img-resizer-toolbar .img-btn-align:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+
+.product-img-resizer-toolbar .img-current-percent {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #34d399;
+  min-width: 36px;
+  text-align: center;
+}
+
+.product-img-resizer-toolbar .img-btn-delete {
+  background: rgba(239, 68, 68, 0.18);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  color: #fca5a5;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.product-img-resizer-toolbar .img-btn-delete:hover {
+  background: #ef4444;
+  color: #ffffff;
 }
 
 @media (max-width: 380px) {

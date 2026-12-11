@@ -21,7 +21,6 @@ import {
   Compass
 } from "lucide-react";
 import { getProductExtendedDetails } from "../data/productDetailsData";
-import { DEFAULT_PRODUCT_ARTICLES } from "../data/defaultProductArticles";
 import { DEFAULT_PRICE_QUOTES } from "../data/defaultPriceQuotes";
 import { getProductSlug, slugify } from "../utils/slug.js";
 import { formatProductPrice } from "../utils/priceFormatter";
@@ -151,13 +150,13 @@ export default function ProductDetail() {
     }
   }, [id, cleanId, location.key, location.state, allProducts]);
 
-  // Load product from API if not passed via location state
+  // Load product from API (always refresh latest from backend without stale browser cache)
   useEffect(() => {
     if (import.meta.env.VITE_API_URL) {
       const targetId = cleanId || id;
-      // 1. Fetch current product if missing
-      if (!product && targetId) {
-        fetch(`${import.meta.env.VITE_API_URL}/api/products/${targetId}`)
+      // 1. Fetch current product directly
+      if (targetId) {
+        fetch(`${import.meta.env.VITE_API_URL}/api/products/${targetId}`, { cache: "no-store" })
           .then((res) => res.json())
           .then((data) => {
             if (data.success && data.data) {
@@ -167,28 +166,26 @@ export default function ProductDetail() {
           .catch((err) => console.log("Detail fetch error:", err));
       }
 
-      // 2. Fetch all products for related products section
-      if (allProducts.length === 0) {
-        fetch(`${import.meta.env.VITE_API_URL}/api/products`)
-          .then((res) => res.json())
-          .then((data) => {
-            if (data.success && data.data) {
-              setAllProducts(data.data);
-              if (!product && targetId) {
-                const match = data.data.find(
-                  (p) =>
-                    String(p.id) === String(targetId) ||
-                    p.code?.toLowerCase() === targetId.toLowerCase() ||
-                    getProductSlug(p) === targetId
-                );
-                if (match) setProduct(match);
-              }
+      // 2. Fetch all products for related products section & slug fallback
+      fetch(`${import.meta.env.VITE_API_URL}/api/products`, { cache: "no-store" })
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.success && data.data) {
+            setAllProducts(data.data);
+            if (targetId) {
+              const match = data.data.find(
+                (p) =>
+                  String(p.id) === String(targetId) ||
+                  p.code?.toLowerCase() === targetId.toLowerCase() ||
+                  getProductSlug(p) === targetId
+              );
+              if (match) setProduct(match);
             }
-          })
-          .catch((err) => console.log("All products fetch error:", err));
-      }
+          }
+        })
+        .catch((err) => console.log("All products fetch error:", err));
     }
-  }, [id, cleanId, product, allProducts.length]);
+  }, [id, cleanId]);
 
   // Combine product with extended technical and commercial details
   const extendedDetails = useMemo(() => {
@@ -235,7 +232,9 @@ export default function ProductDetail() {
       // 1. Fetch from Backend API
       if (import.meta.env.VITE_API_URL) {
         try {
-          const res = await fetch(`${import.meta.env.VITE_API_URL}/api/product-articles/${code}`);
+          const res = await fetch(`${import.meta.env.VITE_API_URL}/api/product-articles/${code}`, {
+            cache: "no-store"
+          });
           const json = await res.json();
           if (json.success && json.data) {
             foundArticle = json.data;
@@ -245,24 +244,28 @@ export default function ProductDetail() {
         }
       }
 
-      // 2. Fallback to localStorage
-      if (!foundArticle) {
-        const local = localStorage.getItem("boss_admin_product_articles");
-        if (local) {
-          try {
-            const list = JSON.parse(local);
-            foundArticle = list.find((a) => a.productCode.toUpperCase() === code.toUpperCase());
-          } catch (e) {
-            console.error(e);
+      // 2. Fallback / newer check from localStorage
+      const local = localStorage.getItem("boss_admin_product_articles");
+      if (local) {
+        try {
+          const list = JSON.parse(local);
+          const localMatch = list.find(
+            (a) => a.productCode?.toUpperCase() === code.toUpperCase()
+          );
+          if (localMatch) {
+            if (!foundArticle) {
+              foundArticle = localMatch;
+            } else {
+              const apiTime = foundArticle.updatedAt ? new Date(foundArticle.updatedAt).getTime() : 0;
+              const localTime = localMatch.updatedAt ? new Date(localMatch.updatedAt).getTime() : 0;
+              if (localTime > apiTime) {
+                foundArticle = localMatch;
+              }
+            }
           }
+        } catch (e) {
+          console.error(e);
         }
-      }
-
-      // 3. Fallback to DEFAULT_PRODUCT_ARTICLES
-      if (!foundArticle) {
-        foundArticle = DEFAULT_PRODUCT_ARTICLES.find(
-          (a) => a.productCode.toUpperCase() === code.toUpperCase()
-        );
       }
 
       if (isMounted) {
@@ -531,10 +534,10 @@ export default function ProductDetail() {
     return { main: clean, sub: "" };
   };
 
-  // Fallback article content generator if not yet created in admin
+  // Dynamic article content from Admin/DB only (no static sample articles)
   const defaultArticleContent = useMemo(() => {
     let content = productArticle?.content;
-    if (content) {
+    if (content && content.trim()) {
       if (extendedDetails?.image) {
         content = content.replace(
           /https:\/\/images\.unsplash\.com\/photo-1558008258-3256797b43f3[^\s"']*/g,
@@ -544,59 +547,13 @@ export default function ProductDetail() {
       return content;
     }
 
-    return `
-<h2>1. Giới thiệu tổng quan về ${extendedDetails.title}</h2>
-<p>${extendedDetails.sectionA?.intro || extendedDetails.description || "Sản phẩm chính hãng chất lượng cao phân phối và bảo hành bởi Boss Đà Nẵng."}</p>
+    const dbDesc = product?.description || "";
+    if (dbDesc.trim()) {
+      return `<p>${dbDesc}</p>`;
+    }
 
-<div class="editor-callout-box">
-  <h4>💡 Tiêu chuẩn kỹ thuật Boss Đà Nẵng:</h4>
-  <p>Toàn bộ sản phẩm được kiểm tra độ kín khít, chịu lực gió bão và khả năng vận hành êm ái trước khi lắp đặt hoàn thiện tại công trình.</p>
-</div>
-
-<figure class="editor-image-figure align-center" style="max-width: 85%;">
-  <img src="${extendedDetails.image}" alt="${extendedDetails.title}" />
-  <figcaption>Hình 1: ${extendedDetails.title} lắp đặt thực tế tại công trình</figcaption>
-</figure>
-
-<h2>2. Đặc điểm cấu tạo chi tiết</h2>
-<p>${extendedDetails.details || "Thân cửa làm từ vật liệu tuyển chọn cao cấp, sơn tĩnh điện chống phai màu và ăn mòn."}</p>
-
-<h2>3. Bảng thông số kỹ thuật</h2>
-<table class="editor-content-table">
-  <thead>
-    <tr>
-      <th style="width: 35%;">Hạng mục thông số</th>
-      <th style="width: 65%;">Quy cách tiêu chuẩn</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><strong>Mã sản phẩm</strong></td>
-      <td>${extendedDetails.code}</td>
-    </tr>
-    <tr>
-      <td><strong>Tên sản phẩm</strong></td>
-      <td>${extendedDetails.title}</td>
-    </tr>
-    <tr>
-      <td><strong>Giá niêm yết</strong></td>
-      <td>${formatProductPrice(extendedDetails.price, extendedDetails.category)}</td>
-    </tr>
-    <tr>
-      <td><strong>Bảo hành chính hãng</strong></td>
-      <td>2 - 5 năm tận nơi tại Đà Nẵng & Miền Trung</td>
-    </tr>
-  </tbody>
-</table>
-
-<h2>4. Ưu điểm nổi bật và Ứng dụng thực tế</h2>
-<ul>
-  <li>Vận hành êm ái, nhẹ nhàng, độ bền cơ học cao.</li>
-  <li>Chống rỉ sét, chịu được khí hậu ven biển Đà Nẵng.</li>
-  <li>Thẩm mỹ hiện đại, nâng tầm giá trị ngôi nhà.</li>
-</ul>
-    `;
-  }, [productArticle, extendedDetails]);
+    return "";
+  }, [productArticle, extendedDetails, product?.description]);
 
   if (!extendedDetails) {
     return (
@@ -684,25 +641,14 @@ export default function ProductDetail() {
 
           {/* CỘT PHẢI: THÔNG TIN TỔNG QUAN, BẢNG TÓM TẮT & CÁC NÚT HÀNH ĐỘNG */}
           <div className="hero-summary-column">
-            {/* Wrapper tiêu đề & Mã sản phẩm chuẩn chỉnh theo ảnh */}
-            {(() => {
-              const parsed = parseTitleForDisplay(extendedDetails.title, extendedDetails.code);
-              return (
-                <div className="product-title-header-wrapper">
-                  <h1 className="product-main-h1">
-                    <span className="product-title-line-main">{parsed.main}</span>
-                    <span className="product-title-line-sub">
-                      <span className="product-title-brand">{parsed.sub}</span>
-                      {extendedDetails.code && (
-                        <span className="meta-tag-code">
-                          MÃ SP: <strong>{extendedDetails.code}</strong>
-                        </span>
-                      )}
-                    </span>
-                  </h1>
-                </div>
-              );
-            })()}
+            {/* Tiêu đề sản phẩm */}
+            <div className="product-title-header-wrapper">
+              <h1 className="product-main-h1">
+                <span className="product-title-line-main">
+                  {toNormalCase(extendedDetails.title)}
+                </span>
+              </h1>
+            </div>
 
             {/* Hộp giá bán nổi bật */}
             <div className="product-pricing-box">
@@ -770,25 +716,24 @@ export default function ProductDetail() {
         {/* 2. BÀI VIẾT GIỚI THIỆU CHI TIẾT SẢN PHẨM (LIÊN TỤC, KHÔNG TAB) */}
         {/* YÊU CẦU QUAN TRỌNG: KHÔNG DÙNG TAB, KHÔNG ACCORDION ẨN NỘI DUNG CHÍNH */}
         {/* ========================================================= */}
-        <section className="product-article-continuous-card">
-          <div className="article-continuous-header">
-            <div className="article-header-tag">
-              <span className="tag-sparkle-circle">
-                <Sparkles size={17} />
-              </span>
-              <span className="tag-main-text">CHI TIẾT SẢN PHẨM &amp; THÔNG SỐ KỸ THUẬT</span>
+        {defaultArticleContent && (
+          <section className="product-article-continuous-card">
+            <div className="article-continuous-header">
+              <div className="article-header-tag">
+                <span className="tag-sparkle-circle">
+                  <Sparkles size={17} />
+                </span>
+                <span className="tag-main-text">CHI TIẾT SẢN PHẨM &amp; THÔNG SỐ KỸ THUẬT</span>
+              </div>
             </div>
-            <h2 className="article-main-title">
-              {productArticle?.seo?.title || `Bài viết giới thiệu chi tiết ${extendedDetails.title}`}
-            </h2>
-          </div>
 
-          {/* DÒNG NỘI DUNG BÀI VIẾT HIỂN THỊ LIÊN TỤC TRÊN CÙNG MỘT TRANG */}
-          <div
-            className="product-article-rendered-stream"
-            dangerouslySetInnerHTML={{ __html: defaultArticleContent }}
-          />
-        </section>
+            {/* DÒNG NỘI DUNG BÀI VIẾT HIỂN THỊ LIÊN TỤC TRÊN CÙNG MỘT TRANG */}
+            <div
+              className="product-article-rendered-stream"
+              dangerouslySetInnerHTML={{ __html: defaultArticleContent }}
+            />
+          </section>
+        )}
 
         {/* ========================================================= */}
         {/* 3. KHU VỰC BẢNG GIÁ SẢN PHẨM (CALLOUT BANNER TO PRICING) */}

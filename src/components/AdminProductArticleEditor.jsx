@@ -1,11 +1,8 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useImperativeHandle } from "react";
 import { Link } from "react-router-dom";
 import {
   FileText,
-  Save,
-  Send,
   Eye,
-  RefreshCw,
   Bold,
   Italic,
   Underline,
@@ -37,101 +34,64 @@ import {
   Minimize2,
   Trash2,
   Plus,
+  Minus,
   Sparkles,
-  ChevronDown,
   ChevronUp,
   ArrowLeft,
   Package,
   Loader2
 } from "lucide-react";
-import { DEFAULT_PRODUCT_ARTICLES } from "../data/defaultProductArticles";
 import { extractArticleFirstParagraph } from "../utils/productDescriptionHelper";
+import { getProductSlug } from "../utils/slug.js";
 import "./AdminProductArticleEditor.css";
 
-const SUBCATEGORIES = {
-  cuacuon: [
-    "Cửa cuốn khe thoáng Đức",
-    "Cửa cuốn Đài Loan",
-    "Cửa cuốn tấm liền Úc",
-    "Cửa cuốn song ngang - mắc võng",
-    "Cửa cuốn cao cấp"
-  ],
-  phukien: [
-    "Mô tơ cửa cuốn",
-    "Bình lưu điện cửa cuốn",
-    "Bộ điều khiển qua điện thoại",
-    "Tay điều khiển, hộp điều khiển"
-  ],
-  cuakeo: [
-    "Cửa kéo CN Đức",
-    "Cửa kéo Đài Loan",
-    "Cửa kéo không lá",
-    "Cửa kéo Inox"
-  ],
-  cuatudong: [
-    "Cổng tự động",
-    "Cửa tự động",
-    "Mái hiên, rèm che tự động",
-    "Cửa kính lề sàn"
-  ],
-  nhomkinh: [
-    "Cửa nhôm Xingfa",
-    "Vách kính cường lực",
-    "Cửa kính thủy lực"
-  ]
-};
-
-// Available product catalog options for admin to select and edit
-const PRODUCT_OPTIONS = [
-  { code: "CK-SR1", title: "Cửa kéo công nghệ Đức SR1 (U dày 1.3 mm)", category: "cuakeo" },
-  { code: "CK-SR2", title: "Cửa kéo công nghệ Đức SR2 (U dày 1.1 mm)", category: "cuakeo" },
-  { code: "CK-SR3", title: "Cửa kéo công nghệ Đức SR3 (U dày 0.9 mm)", category: "cuakeo" },
-  { code: "VIP", title: "Cửa kéo công nghệ Đức VIP (U dày 1.5 mm)", category: "cuakeo" },
-  { code: "BEC.5810", title: "Cửa cuốn Bossdoor ECO BEC.5810", category: "cuacuon" },
-  { code: "DL-75", title: "Cửa cuốn Đài Loan giá rẻ DL-75", category: "cuacuon" },
-  { code: "BD-LUX", title: "Cửa cuốn thế hệ mới BossDoor Luxury", category: "cuacuon" },
-  { code: "BD-L70", title: "Cửa cuốn tấm liền Úc siêu êm BD-L70", category: "cuacuon" },
-  { code: "SN-100", title: "Cửa cuốn song ngang - mắc võng SN-100", category: "cuacuon" },
-  { code: "CK-DL", title: "Cửa kéo Đài Loan truyền thống CK-DL", category: "cuakeo" },
-  { code: "CK-IX304", title: "Cửa kéo 100% Inox 304 cao cấp", category: "cuakeo" },
-  { code: "MT-500", title: "Mô tơ cửa cuốn nhập khẩu Đài Loan / Đức", category: "phukien" },
-  { code: "UPS-800", title: "Bình lưu điện cửa cuốn UPS dự phòng", category: "phukien" },
-  { code: "IT-GHOST", title: "Mô tơ cổng tự động âm sàn Italia", category: "cuatudong" },
-  { code: "NAB-150", title: "Cửa kính trượt tự động Nabco Nhật Bản", category: "cuatudong" }
-];
-
-export default function AdminProductArticleEditor({ 
-  showToast, 
-  initialProductCode, 
-  onBackToProducts, 
+const AdminProductArticleEditor = React.forwardRef(function AdminProductArticleEditor({
+  showToast,
+  initialProductCode,
+  onBackToProducts,
   dbProducts = [],
   onSelectProduct
-}) {
-  const [selectedProductCode, setSelectedProductCode] = useState(initialProductCode || "CK-SR1");
+}, ref) {
+  const [selectedProductCode, setSelectedProductCode] = useState(
+    initialProductCode || dbProducts[0]?.code || "NEW"
+  );
   const [articlesList, setArticlesList] = useState([]);
   const [activeArticle, setActiveArticle] = useState(null);
   const [loading, setLoading] = useState(false);
   const [saveStatus, setSaveStatus] = useState(null);
 
-  // Combine static catalog options with products from MongoDB
+  // Build options strictly from real products in database
   const availableProductOptions = React.useMemo(() => {
-    const list = [...PRODUCT_OPTIONS];
-    if (Array.isArray(dbProducts)) {
-      dbProducts.forEach((dp) => {
-        if (dp.code && !list.some((p) => p.code.toUpperCase() === dp.code.toUpperCase())) {
-          list.push({
-            code: dp.code,
-            title: dp.title || dp.code,
-            category: dp.category || "cuacuon"
-          });
-        }
-      });
-    }
-    return list;
+    if (!Array.isArray(dbProducts)) return [];
+    return dbProducts
+      .filter((dp) => dp && dp.code)
+      .map((dp) => ({
+        code: dp.code,
+        title: dp.title || dp.code,
+        category: dp.category || "cuacuon"
+      }));
   }, [dbProducts]);
+
+  const currentProductInfo = React.useMemo(() => {
+    if (selectedProductCode === "NEW") {
+      return { code: "NEW", title: "Sản phẩm mới" };
+    }
+    const matched = availableProductOptions.find(
+      (p) => p.code?.toUpperCase() === selectedProductCode?.toUpperCase()
+    );
+    if (matched) return matched;
+    return {
+      code: selectedProductCode || activeArticle?.productCode || "",
+      title: activeArticle?.productTitle || selectedProductCode || "Sản phẩm"
+    };
+  }, [selectedProductCode, availableProductOptions, activeArticle?.productCode, activeArticle?.productTitle]);
+
+  const selectedCodeRef = useRef(selectedProductCode);
+  selectedCodeRef.current = selectedProductCode;
 
   useEffect(() => {
     if (initialProductCode && initialProductCode !== selectedProductCode) {
+      selectedCodeRef.current = initialProductCode;
       setSelectedProductCode(initialProductCode);
       handleSelectProduct(initialProductCode);
     }
@@ -168,8 +128,73 @@ export default function AdminProductArticleEditor({
   const [showTableModal, setShowTableModal] = useState(false);
   const [tableModalData, setTableModalData] = useState({ rows: 4, cols: 2, hasHeader: true });
 
+  // Selected image resize & alignment floating toolbar states
+  const [selectedImgEl, setSelectedImgEl] = useState(null);
+  const [selectedImgSize, setSelectedImgSize] = useState("85%");
+  const [imgToolbarPos, setImgToolbarPos] = useState(null);
+
+  const cleanImgSelectionAttrs = (html) => {
+    if (!html || typeof html !== "string") return html || "";
+    return html
+      .replace(/\s*class="([^"]*)\bimg-selected\b([^"]*)"/g, (_, p1, p2) => {
+        const remaining = (p1 + " " + p2).trim().replace(/\s+/g, " ");
+        return remaining ? ` class="${remaining}"` : "";
+      })
+      .replace(/\s*data-selected="true"/g, "");
+  };
+
+  const clearImageSelection = () => {
+    if (selectedImgEl) {
+      selectedImgEl.classList.remove("img-selected");
+      selectedImgEl.removeAttribute("data-selected");
+    }
+    setSelectedImgEl(null);
+    setImgToolbarPos(null);
+  };
+
+  const syncToolbarPos = (imgEl) => {
+    if (!imgEl) return;
+    const rect = imgEl.getBoundingClientRect();
+    if (rect.bottom < 0 || rect.top > window.innerHeight) {
+      clearImageSelection();
+      return;
+    }
+    setImgToolbarPos({
+      top: Math.max(12, rect.top - 56),
+      left: rect.left + rect.width / 2
+    });
+  };
+
+  useEffect(() => {
+    if (!selectedImgEl) return;
+    const handleWindowChange = () => syncToolbarPos(selectedImgEl);
+    window.addEventListener("scroll", handleWindowChange, true);
+    window.addEventListener("resize", handleWindowChange);
+    return () => {
+      window.removeEventListener("scroll", handleWindowChange, true);
+      window.removeEventListener("resize", handleWindowChange);
+    };
+  }, [selectedImgEl]);
+
   // Secondary keyword input state
   const [newKeywordInput, setNewKeywordInput] = useState("");
+
+  const buildDefaultSeoForProduct = (productTitle, productCode, contentHtml = "") => {
+    const cleanTitle = (productTitle || productCode || "Sản phẩm BOSS Đà Nẵng").trim();
+    const productSlug = getProductSlug({ title: cleanTitle, code: productCode });
+    const excerpt = extractArticleFirstParagraph(contentHtml || "");
+    return {
+      title: cleanTitle,
+      description:
+        excerpt ||
+        `${cleanTitle} chính hãng tại BOSS Đà Nẵng. Khảo sát đo đạc tận nơi miễn phí, bảo hành uy tín.`,
+      focusKeyword: cleanTitle,
+      secondaryKeywords: [productCode ? productCode.toLowerCase() : "", "boss đà nẵng"].filter(Boolean),
+      slug: productSlug,
+      imageAlt: cleanTitle,
+      canonicalUrl: `https://danangdoor.com/san-pham/${productSlug}`
+    };
+  };
 
   // Helper to sanitize article content and replace obsolete auditorium photo with real product image
   const sanitizeArticle = (art, targetCode = null) => {
@@ -179,7 +204,7 @@ export default function AdminProductArticleEditor({
     const realImg =
       (Array.isArray(prod?.images) && prod.images[0]) ||
       prod?.image ||
-      "https://bossdoordanang.com.vn/wp-content/uploads/2024/11/cua-cuon-bossdoor-eco-bec-5810-bossdoordanang.jpg";
+      "";
 
     let content = art.content || "";
     let hasChanged = false;
@@ -255,21 +280,34 @@ export default function AdminProductArticleEditor({
     }
 
     // 2. Try LocalStorage
-    if (!loaded) {
-      const local = localStorage.getItem("boss_admin_product_articles");
-      if (local) {
-        try {
-          loaded = JSON.parse(local);
-        } catch (e) {
-          console.error(e);
-        }
+    const localRaw = localStorage.getItem("boss_admin_product_articles");
+    let localList = null;
+    if (localRaw) {
+      try {
+        localList = JSON.parse(localRaw);
+      } catch (e) {
+        console.error(e);
       }
     }
 
-    // 3. Fallback to default seed
-    if (!loaded || loaded.length === 0) {
-      loaded = DEFAULT_PRODUCT_ARTICLES;
-      localStorage.setItem("boss_admin_product_articles", JSON.stringify(DEFAULT_PRODUCT_ARTICLES));
+    if (!loaded && Array.isArray(localList)) {
+      loaded = localList;
+    } else if (Array.isArray(loaded) && Array.isArray(localList)) {
+      // Keep any newer local edits that haven't synced to server yet
+      loaded = loaded.map((apiItem) => {
+        const localItem = localList.find(
+          (l) => l.productCode?.toUpperCase() === apiItem.productCode?.toUpperCase()
+        );
+        if (!localItem) return apiItem;
+        const apiTime = apiItem.updatedAt ? new Date(apiItem.updatedAt).getTime() : 0;
+        const localTime = localItem.updatedAt ? new Date(localItem.updatedAt).getTime() : 0;
+        return localTime > apiTime ? localItem : apiItem;
+      });
+    }
+
+    // 3. No default static seed: start clean with empty list if neither DB nor localStorage has articles
+    if (!loaded || !Array.isArray(loaded)) {
+      loaded = [];
     }
 
     // Sanitize all loaded articles
@@ -304,7 +342,8 @@ export default function AdminProductArticleEditor({
     setArticlesList(loaded);
 
     // Set initial active article
-    if (selectedProductCode === "NEW") {
+    const targetCode = selectedCodeRef.current || "NEW";
+    if (targetCode === "NEW") {
       const newArt = {
         productCode: "NEW",
         productTitle: "Sản phẩm mới",
@@ -325,11 +364,31 @@ export default function AdminProductArticleEditor({
       setActiveArticle(newArt);
       setRawHtmlContent(newArt.content);
     } else {
-      const found = loaded.find((a) => a.productCode.toUpperCase() === selectedProductCode.toUpperCase()) || loaded[0];
+      const found = loaded.find(
+        (a) => a.productCode?.toUpperCase() === targetCode.toUpperCase()
+      );
       if (found) {
         const { sanitized } = sanitizeArticle(found, found.productCode);
         setActiveArticle(JSON.parse(JSON.stringify(sanitized)));
         setRawHtmlContent(sanitized.content || "");
+      } else {
+        const productInfo = availableProductOptions.find(
+          (p) => p.code?.toUpperCase() === targetCode.toUpperCase()
+        ) || {
+          title: `Sản phẩm ${targetCode}`,
+          category: "cuacuon"
+        };
+        const newArt = {
+          productCode: targetCode,
+          productTitle: productInfo.title,
+          category: productInfo.category,
+          status: "draft",
+          content: `<h2>1. Giới thiệu tổng quan về ${productInfo.title}</h2>\n<p>Nhập nội dung bài viết chi tiết tại đây...</p>`,
+          uploadedImages: [],
+          seo: buildDefaultSeoForProduct(productInfo.title, targetCode)
+        };
+        setActiveArticle(newArt);
+        setRawHtmlContent(newArt.content);
       }
     }
 
@@ -348,9 +407,10 @@ export default function AdminProductArticleEditor({
 
   // Handle switching product dropdown
   const handleSelectProduct = (code) => {
+    clearImageSelection();
     // Save current editor content before switching
     if (editorRef.current && activeArticle && !isCodeView) {
-      activeArticle.content = editorRef.current.innerHTML;
+      activeArticle.content = cleanImgSelectionAttrs(editorRef.current.innerHTML);
     }
 
     setSelectedProductCode(code);
@@ -387,28 +447,29 @@ export default function AdminProductArticleEditor({
       setActiveArticle(JSON.parse(JSON.stringify(sanitized)));
       setRawHtmlContent(sanitized.content || "");
     } else {
-      // Create new draft template for this product
-      const productInfo = availableProductOptions.find((p) => p.code === code) || {
+      // Create or carry over draft template for this exact product
+      const productInfo = availableProductOptions.find(
+        (p) => p.code?.toUpperCase() === code?.toUpperCase()
+      ) || {
         title: `Sản phẩm ${code}`,
-        category: "cuakeo"
+        category: "cuacuon"
       };
+      const defaultPlaceholder = `<h2>1. Giới thiệu tổng quan về sản phẩm</h2>\n<p>Nhập nội dung bài viết chi tiết tại đây...</p>`;
+      const previousNewHtml =
+        activeArticle?.productCode === "NEW" &&
+        activeArticle?.content &&
+        activeArticle.content.trim() !== defaultPlaceholder.trim()
+          ? activeArticle.content
+          : `<h2>1. Giới thiệu tổng quan về ${productInfo.title}</h2>\n<p>Nhập nội dung bài viết chi tiết tại đây...</p>`;
 
       const newArt = {
         productCode: code,
         productTitle: productInfo.title,
         category: productInfo.category,
         status: "draft",
-        content: `<h2>1. Giới thiệu tổng quan về ${productInfo.title}</h2>\n<p>Nhập nội dung bài viết chi tiết tại đây...</p>`,
-        uploadedImages: [],
-        seo: {
-          title: `${productInfo.title} | Boss Đà Nẵng`,
-          description: `Thông tin chi tiết, cấu tạo và bảng thông số kỹ thuật của ${productInfo.title}.`,
-          focusKeyword: productInfo.title,
-          secondaryKeywords: [code.toLowerCase(), "báo giá đà nẵng"],
-          slug: code.toLowerCase().replace(/[^a-z0-9]/g, "-"),
-          imageAlt: productInfo.title,
-          canonicalUrl: `https://bossdoordanang.com.vn/san-pham/${code}`
-        }
+        content: previousNewHtml,
+        uploadedImages: activeArticle?.productCode === "NEW" ? (activeArticle.uploadedImages || []) : [],
+        seo: buildDefaultSeoForProduct(productInfo.title, code, previousNewHtml)
       };
 
       setActiveArticle(newArt);
@@ -429,13 +490,14 @@ export default function AdminProductArticleEditor({
   // Update state whenever content changes in editor
   const handleEditorChange = () => {
     if (!editorRef.current) return;
-    const html = editorRef.current.innerHTML;
+    const html = cleanImgSelectionAttrs(editorRef.current.innerHTML);
     setRawHtmlContent(html);
     setActiveArticle((prev) => ({ ...prev, content: html }));
   };
 
   // Toggle Code View (HTML source)
   const toggleCodeView = () => {
+    clearImageSelection();
     if (isCodeView) {
       // Switching from code to WYSIWYG
       if (editorRef.current) {
@@ -445,10 +507,118 @@ export default function AdminProductArticleEditor({
     } else {
       // Switching from WYSIWYG to code
       if (editorRef.current) {
-        setRawHtmlContent(editorRef.current.innerHTML);
+        setRawHtmlContent(cleanImgSelectionAttrs(editorRef.current.innerHTML));
       }
       setIsCodeView(true);
     }
+  };
+
+  // Click on any image inside article editor to open resize/align toolbar
+  const handleEditorClick = (e) => {
+    const target = e.target;
+    if (target && target.tagName === "IMG") {
+      e.stopPropagation();
+      if (selectedImgEl && selectedImgEl !== target) {
+        selectedImgEl.classList.remove("img-selected");
+        selectedImgEl.removeAttribute("data-selected");
+      }
+      target.classList.add("img-selected");
+      target.setAttribute("data-selected", "true");
+      setSelectedImgEl(target);
+
+      const parentFig = target.closest("figure");
+      const figWidth =
+        parentFig && parentFig.style.width && parentFig.style.width !== "100%"
+          ? parentFig.style.width
+          : "";
+      const currentWidth =
+        figWidth ||
+        (parentFig && parentFig.style.maxWidth) ||
+        target.style.width ||
+        target.style.maxWidth ||
+        "100%";
+      setSelectedImgSize(currentWidth);
+      syncToolbarPos(target);
+    } else if (selectedImgEl && !e.target.closest(".product-img-resizer-toolbar")) {
+      clearImageSelection();
+    }
+  };
+
+  const handleResizeSelectedImg = (sizePercent) => {
+    if (!selectedImgEl) return;
+    const parentFig = selectedImgEl.closest("figure");
+    if (parentFig) {
+      parentFig.style.width = sizePercent;
+      parentFig.style.maxWidth = "100%";
+      selectedImgEl.style.width = "100%";
+      selectedImgEl.style.maxWidth = "100%";
+      selectedImgEl.style.height = "auto";
+    } else {
+      selectedImgEl.style.width = sizePercent;
+      selectedImgEl.style.maxWidth = "100%";
+      selectedImgEl.style.height = "auto";
+    }
+    setSelectedImgSize(sizePercent);
+    handleEditorChange();
+    setTimeout(() => syncToolbarPos(selectedImgEl), 30);
+  };
+
+  const handleStepSelectedImgSize = (deltaPercent) => {
+    if (!selectedImgEl) return;
+    const parentFig = selectedImgEl.closest("figure");
+    const figWidth =
+      parentFig && parentFig.style.width && parentFig.style.width !== "100%"
+        ? parentFig.style.width
+        : "";
+    const raw =
+      figWidth ||
+      (parentFig && parentFig.style.maxWidth) ||
+      selectedImgEl.style.width ||
+      "100";
+    let currentVal = parseInt(raw, 10);
+    if (isNaN(currentVal)) currentVal = 100;
+    const nextVal = Math.min(100, Math.max(15, currentVal + deltaPercent));
+    handleResizeSelectedImg(`${nextVal}%`);
+  };
+
+  const handleAlignSelectedImg = (align) => {
+    if (!selectedImgEl) return;
+    const parentFig = selectedImgEl.closest("figure");
+    if (parentFig) {
+      parentFig.classList.remove("align-left", "align-center", "align-right");
+      parentFig.classList.add(`align-${align}`);
+      parentFig.style.float = "";
+      parentFig.style.margin = "";
+    } else {
+      if (align === "center") {
+        selectedImgEl.style.display = "block";
+        selectedImgEl.style.margin = "16px auto";
+        selectedImgEl.style.float = "none";
+      } else if (align === "left") {
+        selectedImgEl.style.display = "inline-block";
+        selectedImgEl.style.margin = "10px 18px 10px 0";
+        selectedImgEl.style.float = "left";
+      } else if (align === "right") {
+        selectedImgEl.style.display = "inline-block";
+        selectedImgEl.style.margin = "10px 0 10px 18px";
+        selectedImgEl.style.float = "right";
+      }
+    }
+    handleEditorChange();
+    setTimeout(() => syncToolbarPos(selectedImgEl), 30);
+  };
+
+  const handleDeleteSelectedImg = () => {
+    if (!selectedImgEl) return;
+    const parentFig = selectedImgEl.closest("figure");
+    if (parentFig) {
+      parentFig.remove();
+    } else {
+      selectedImgEl.remove();
+    }
+    clearImageSelection();
+    handleEditorChange();
+    if (showToast) showToast("🗑️ Đã xóa hình ảnh khỏi bài viết");
   };
 
   // Clean HTML on paste (from Word)
@@ -542,7 +712,7 @@ export default function AdminProductArticleEditor({
     }
 
     const figureHtml = `
-<figure class="editor-image-figure ${imageModalData.align}" style="max-width: ${imageModalData.width};">
+<figure class="editor-image-figure ${imageModalData.align}" style="width: ${imageModalData.width}; max-width: 100%;">
   <img src="${imageModalData.url}" alt="${imageModalData.alt || activeArticle?.title || 'Hình ảnh sản phẩm'}" />
   ${imageModalData.caption ? `<figcaption>${imageModalData.caption}</figcaption>` : ""}
 </figure><p></p>`;
@@ -728,35 +898,89 @@ export default function AdminProductArticleEditor({
 
   const seoResults = seoChecklist();
 
-  // SAVE OR PUBLISH ARTICLE
-  const handleSaveArticle = async (status = "published") => {
+  const getLiveArticleContent = () => {
+    if (editorRef.current && !isCodeView) {
+      return cleanImgSelectionAttrs(editorRef.current.innerHTML);
+    }
+    return cleanImgSelectionAttrs(rawHtmlContent);
+  };
+
+  const isPlaceholderOnlyContent = (html) => {
+    if (!html || typeof html !== "string") return true;
+    const hasRichMedia = /<(img|video|iframe|table)\b/i.test(html);
+    if (hasRichMedia) return false;
+    const plain = html
+      .replace(/<[^>]+>/g, " ")
+      .replace(/&nbsp;/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (!plain) return true;
+    if (plain.includes("Nhập nội dung bài viết chi tiết tại đây...")) {
+      const stripped = plain
+        .replace(/1\.\s*Giới thiệu tổng quan về\s+[^.]*/gi, "")
+        .replace(/Nhập nội dung bài viết chi tiết tại đây\.{0,3}/gi, "")
+        .trim();
+      return stripped.length === 0;
+    }
+    return false;
+  };
+
+  // SAVE OR PUBLISH ARTICLE (unified via Lưu Sản Phẩm)
+  const saveArticleForProduct = async (savedProduct = null, silent = true) => {
     setLoading(true);
     setSaveStatus(null);
 
-    // Sync current editor HTML
-    let finalContent = rawHtmlContent;
-    if (editorRef.current && !isCodeView) {
-      finalContent = editorRef.current.innerHTML;
+    const finalContent = getLiveArticleContent();
+
+    if (isPlaceholderOnlyContent(finalContent)) {
+      setLoading(false);
+      return { success: true, skipped: true };
     }
+
+    const targetCode = (savedProduct?.code || activeArticle?.productCode || selectedProductCode || "").trim();
+    const targetId = savedProduct?._id || activeArticle?.productId || "";
+    const matchedProd = (dbProducts || []).find(
+      (p) => p.code?.toUpperCase() === targetCode.toUpperCase()
+    );
+    const resolvedTitle =
+      savedProduct?.title || matchedProd?.title || activeArticle?.productTitle || targetCode;
+    const resolvedCategory =
+      savedProduct?.category || matchedProd?.category || activeArticle?.category || "cuacuon";
 
     const { sanitized: cleanArticle } = sanitizeArticle(
       {
         ...activeArticle,
+        productId: targetId,
+        productCode: targetCode,
+        productTitle: resolvedTitle,
+        category: resolvedCategory,
         content: finalContent
       },
-      activeArticle?.productCode
+      targetCode
+    );
+
+    const autoSeo = buildDefaultSeoForProduct(
+      resolvedTitle,
+      cleanArticle?.productCode,
+      finalContent
     );
 
     const payload = {
       ...cleanArticle,
-      status: status
+      productId: targetId,
+      productCode: targetCode,
+      productTitle: resolvedTitle,
+      category: resolvedCategory,
+      seo: autoSeo,
+      status: "published",
+      updatedAt: new Date().toISOString()
     };
 
     try {
-      let success = false;
-      let message = `Đã ${status === "draft" ? "lưu bản nháp" : "xuất bản"} bài viết thành công!`;
+      let syncedToServer = false;
+      let savedRecord = payload;
+      let message = "Đã lưu bài viết mô tả sản phẩm thành công!";
 
-      // 1. Save to Backend API
       if (import.meta.env.VITE_API_URL) {
         const res = await fetch(`${import.meta.env.VITE_API_URL}/api/product-articles`, {
           method: "POST",
@@ -764,15 +988,33 @@ export default function AdminProductArticleEditor({
           body: JSON.stringify(payload)
         });
         const json = await res.json();
-        if (json.success) {
-          success = true;
+        if (res.ok && json.success) {
+          syncedToServer = true;
+          savedRecord = json.data ? { ...payload, ...json.data } : payload;
           message = json.message || message;
+        } else {
+          message = json.message || "Chưa lưu được mô tả lên máy chủ backend, đã lưu tạm trên trình duyệt.";
         }
       } else {
-        success = true;
+        syncedToServer = true;
       }
 
-      // 2. Save to LocalStorage fallback
+      const updatedList = articlesList.map((a) =>
+        a.productCode.toUpperCase() === savedRecord.productCode.toUpperCase() ? savedRecord : a
+      );
+      if (!updatedList.some((a) => a.productCode.toUpperCase() === savedRecord.productCode.toUpperCase())) {
+        updatedList.push(savedRecord);
+      }
+      setArticlesList(updatedList);
+      localStorage.setItem("boss_admin_product_articles", JSON.stringify(updatedList));
+
+      setActiveArticle(savedRecord);
+      setSaveStatus({ success: syncedToServer, message });
+      if (!silent && showToast) showToast(syncedToServer ? message : `⚠️ ${message}`);
+
+      return { success: syncedToServer, data: savedRecord, message };
+    } catch (err) {
+      console.error("Save article error:", err);
       const updatedList = articlesList.map((a) =>
         a.productCode.toUpperCase() === payload.productCode.toUpperCase() ? payload : a
       );
@@ -781,67 +1023,81 @@ export default function AdminProductArticleEditor({
       }
       setArticlesList(updatedList);
       localStorage.setItem("boss_admin_product_articles", JSON.stringify(updatedList));
-
       setActiveArticle(payload);
-      setSaveStatus({ success: true, message });
-      if (showToast) showToast(message);
-
-      // 3. Tự động đồng bộ đoạn văn mở đầu bài viết vào mô tả sản phẩm (MongoDB)
-      const excerpt = extractArticleFirstParagraph(finalContent);
-      if (excerpt && dbProducts && dbProducts.length > 0 && import.meta.env.VITE_API_URL) {
-        const prod = dbProducts.find(
-          (p) => p.code?.toUpperCase() === payload.productCode?.toUpperCase()
-        );
-        if (prod && prod._id) {
-          try {
-            await fetch(`${import.meta.env.VITE_API_URL}/api/products/${prod._id}`, {
-              method: "PUT",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ ...prod, description: excerpt })
-            });
-          } catch (apiErr) {
-            console.warn("Could not sync product description to DB:", apiErr);
-          }
-        }
-      }
-    } catch (err) {
-      console.error("Save article error:", err);
-      // Fallback local save
-      const updatedList = articlesList.map((a) =>
-        a.productCode.toUpperCase() === payload.productCode.toUpperCase() ? payload : a
-      );
-      setArticlesList(updatedList);
-      localStorage.setItem("boss_admin_product_articles", JSON.stringify(updatedList));
-      setSaveStatus({ success: true, message: "✨ Đã lưu bài viết vào bộ nhớ an toàn!" });
+      setSaveStatus({
+        success: false,
+        message: "⚠️ Đã lưu tạm trên trình duyệt, chưa đồng bộ được lên server backend."
+      });
+      if (!silent && showToast) showToast("⚠️ Đã lưu tạm trên trình duyệt (mất kết nối backend)");
+      return { success: false, data: payload, message: err.message };
     } finally {
       setLoading(false);
     }
   };
 
-  // RESET TO DEFAULT ARTICLE
-  const handleResetDefaults = async () => {
+  useImperativeHandle(ref, () => ({
+    getArticleExcerpt: () => {
+      const html = getLiveArticleContent();
+      if (isPlaceholderOnlyContent(html)) return "";
+      return extractArticleFirstParagraph(html);
+    },
+    saveArticleForProduct: (savedProduct) => saveArticleForProduct(savedProduct, true)
+  }));
+
+  // DELETE ARTICLE FROM DATABASE & LOCALSTORAGE
+  const handleDeleteArticle = async () => {
+    const code = activeArticle?.productCode || selectedProductCode;
+    if (!code || code === "NEW") {
+      setActiveArticle((prev) => ({ ...prev, content: "" }));
+      setRawHtmlContent("");
+      if (editorRef.current && !isCodeView) {
+        editorRef.current.innerHTML = "";
+      }
+      return;
+    }
+
     if (
       !window.confirm(
-        `Bạn có chắc chắn muốn khôi phục bài viết mẫu chuẩn cho sản phẩm ${selectedProductCode}? Mọi thay đổi chưa lưu sẽ bị ghi đè.`
+        `Bạn có chắc chắn muốn xóa toàn bộ bài viết mô tả của sản phẩm ${code}?`
       )
     ) {
       return;
     }
 
     setLoading(true);
-    const defaultItem = DEFAULT_PRODUCT_ARTICLES.find(
-      (a) => a.productCode.toUpperCase() === selectedProductCode.toUpperCase()
-    );
-
-    if (defaultItem) {
-      setActiveArticle(JSON.parse(JSON.stringify(defaultItem)));
-      setRawHtmlContent(defaultItem.content);
-      if (editorRef.current && !isCodeView) {
-        editorRef.current.innerHTML = defaultItem.content;
+    try {
+      if (import.meta.env.VITE_API_URL) {
+        await fetch(`${import.meta.env.VITE_API_URL}/api/product-articles/${code}`, {
+          method: "DELETE"
+        }).catch(() => null);
       }
-      setSaveStatus({ success: true, message: "🎉 Đã khôi phục bài viết mẫu chuẩn thành công!" });
+
+      const remaining = articlesList.filter(
+        (a) => a.productCode?.toUpperCase() !== code.toUpperCase()
+      );
+      setArticlesList(remaining);
+      localStorage.setItem("boss_admin_product_articles", JSON.stringify(remaining));
+
+      const clearedArt = {
+        ...activeArticle,
+        status: "draft",
+        content: "",
+        uploadedImages: [],
+        updatedAt: new Date().toISOString()
+      };
+      setActiveArticle(clearedArt);
+      setRawHtmlContent("");
+      if (editorRef.current && !isCodeView) {
+        editorRef.current.innerHTML = "";
+      }
+      setSaveStatus({ success: true, message: `🗑️ Đã xóa bài viết của sản phẩm ${code}!` });
+      if (showToast) showToast(`🗑️ Đã xóa bài viết của sản phẩm ${code}!`);
+    } catch (err) {
+      console.error("Delete product article error:", err);
+      setSaveStatus({ success: false, message: "Không thể xóa bài viết lúc này." });
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   if (!activeArticle) {
@@ -864,53 +1120,61 @@ export default function AdminProductArticleEditor({
             </button>
           )}
 
-          <div className="product-selector-group">
-            <label className="selector-label">
-              <FileText size={16} /> Chọn sản phẩm cần soạn thảo:
-            </label>
-            <div className="select-wrapper">
-              <select
-                value={selectedProductCode}
-                onChange={(e) => handleSelectProduct(e.target.value)}
-                className="product-dropdown"
-              >
-                {selectedProductCode === "NEW" && (
-                  <option value="NEW">✨ [TẠO MỚI] - Soạn bài viết cho sản phẩm mới</option>
-                )}
-                {availableProductOptions.map((prod) => (
-                  <option key={prod.code} value={prod.code}>
-                    [{prod.code}] - {prod.title}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown size={16} className="dropdown-arrow" />
-            </div>
+          <div className="current-product-editor-label">
+            <FileText size={16} />
+            <span>Bài viết mô tả chi tiết:</span>
+            <strong className="current-product-chip">
+              {selectedProductCode === "NEW"
+                ? "✨ Sản phẩm mới"
+                : `[${currentProductInfo.code}] - ${currentProductInfo.title}`}
+            </strong>
           </div>
 
           <div className="status-indicator-badge">
-            {activeArticle.status === "draft" ? (
-              <span className="status-badge draft">
-                <AlertCircle size={13} /> BẢN NHÁP (DRAFT)
-              </span>
-            ) : (
-              <span className="status-badge published">
-                <CheckCircle2 size={13} /> ĐÃ XUẤT BẢN (PUBLISHED)
-              </span>
-            )}
+            <span className="status-badge published">
+              <CheckCircle2 size={13} /> ĐỒNG BỘ KHI LƯU SẢN PHẨM
+            </span>
           </div>
         </div>
 
         {/* Action Buttons Top */}
         <div className="header-right-actions">
           <Link
-            to={
-              activeArticle?.seo?.slug
-                ? `/san-pham/${activeArticle.seo.slug}`
-                : `/san-pham/${activeArticle.productCode}`
-            }
+            to={`/san-pham/${getProductSlug({
+              title: activeArticle.productTitle,
+              code: activeArticle.productCode
+            })}`}
             target="_blank"
             className="btn-header-action outline"
             title="Xem trực tiếp bài viết trên website"
+            onClick={() => {
+              const currentHtml =
+                editorRef.current && !isCodeView
+                  ? cleanImgSelectionAttrs(editorRef.current.innerHTML)
+                  : cleanImgSelectionAttrs(rawHtmlContent);
+              const draftForView = {
+                ...activeArticle,
+                content: currentHtml,
+                updatedAt: new Date().toISOString()
+              };
+              try {
+                const existingLocal = JSON.parse(
+                  localStorage.getItem("boss_admin_product_articles") || "[]"
+                );
+                const merged = Array.isArray(existingLocal) ? [...existingLocal] : [];
+                const idx = merged.findIndex(
+                  (a) => a.productCode?.toUpperCase() === draftForView.productCode?.toUpperCase()
+                );
+                if (idx >= 0) {
+                  merged[idx] = draftForView;
+                } else {
+                  merged.push(draftForView);
+                }
+                localStorage.setItem("boss_admin_product_articles", JSON.stringify(merged));
+              } catch (err) {
+                console.warn("Could not sync preview to localStorage:", err);
+              }
+            }}
           >
             <ExternalLink size={15} /> Xem bài viết
           </Link>
@@ -926,29 +1190,12 @@ export default function AdminProductArticleEditor({
 
           <button
             type="button"
-            className="btn-header-action warning"
-            onClick={handleResetDefaults}
-            title="Khôi phục bài mẫu chuẩn của Boss Đà Nẵng"
-          >
-            <RefreshCw size={15} /> Mẫu chuẩn
-          </button>
-
-          <button
-            type="button"
-            className="btn-header-action draft-btn"
-            onClick={() => handleSaveArticle("draft")}
+            className="btn-header-action danger"
+            onClick={handleDeleteArticle}
             disabled={loading}
+            title="Xóa bài viết mô tả của sản phẩm này"
           >
-            <Save size={15} /> Lưu nháp
-          </button>
-
-          <button
-            type="button"
-            className="btn-header-action publish-btn"
-            onClick={() => handleSaveArticle("published")}
-            disabled={loading}
-          >
-            <Send size={15} /> Xuất bản ngay
+            <Trash2 size={15} /> Xóa bài viết
           </button>
         </div>
       </div>
@@ -1255,7 +1502,85 @@ export default function AdminProductArticleEditor({
 
       {/* 3. MAIN WORD-STYLE CANVAS (VÙNG SOẠN THẢO) */}
       <div className="word-canvas-outer-wrapper">
-        <div className="word-document-page-sheet">
+        {selectedImgEl && imgToolbarPos && !isCodeView && (
+          <div
+            className="product-img-resizer-toolbar"
+            style={{
+              top: `${imgToolbarPos.top}px`,
+              left: `${Math.max(165, Math.min(window.innerWidth - 165, imgToolbarPos.left))}px`
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <span className="img-toolbar-label">📐 Cỡ ảnh:</span>
+            <div className="img-size-buttons">
+              {["30%", "50%", "70%", "85%", "100%"].map((sz) => (
+                <button
+                  key={sz}
+                  type="button"
+                  className={`size-pill-btn ${selectedImgSize === sz ? "active" : ""}`}
+                  onClick={() => handleResizeSelectedImg(sz)}
+                >
+                  {sz}
+                </button>
+              ))}
+            </div>
+            <div className="img-adjust-group">
+              <button
+                type="button"
+                className="img-btn-adjust"
+                onClick={() => handleStepSelectedImgSize(-10)}
+                title="Thu nhỏ 10%"
+              >
+                <Minus size={13} />
+              </button>
+              <span className="img-current-percent">{selectedImgSize}</span>
+              <button
+                type="button"
+                className="img-btn-adjust"
+                onClick={() => handleStepSelectedImgSize(10)}
+                title="Phóng to 10%"
+              >
+                <Plus size={13} />
+              </button>
+            </div>
+            <div className="img-align-group">
+              <button
+                type="button"
+                className="img-btn-align"
+                onClick={() => handleAlignSelectedImg("left")}
+                title="Căn trái"
+              >
+                <AlignLeft size={13} />
+              </button>
+              <button
+                type="button"
+                className="img-btn-align"
+                onClick={() => handleAlignSelectedImg("center")}
+                title="Căn giữa"
+              >
+                <AlignCenter size={13} />
+              </button>
+              <button
+                type="button"
+                className="img-btn-align"
+                onClick={() => handleAlignSelectedImg("right")}
+                title="Căn phải"
+              >
+                <AlignRight size={13} />
+              </button>
+            </div>
+            <button
+              type="button"
+              className="img-btn-delete"
+              onClick={handleDeleteSelectedImg}
+              title="Xóa ảnh khỏi bài viết"
+            >
+              <Trash2 size={13} />
+            </button>
+          </div>
+        )}
+
+        <div className="word-document-page-sheet" onClick={handleEditorClick}>
           {isCodeView ? (
             <textarea
               className="raw-html-source-editor"
@@ -1288,11 +1613,24 @@ export default function AdminProductArticleEditor({
           </span>
           <span className="dot">•</span>
           <span>
-            Điểm SEO: <strong className={seoResults.score >= 80 ? "good-score" : "warn-score"}>{seoResults.score}%</strong>
+            Link SP:{" "}
+            <Link
+              to={`/san-pham/${getProductSlug({
+                title: activeArticle.productTitle,
+                code: activeArticle.productCode
+              })}`}
+              target="_blank"
+              style={{ color: "#004d32", fontWeight: 700, textDecoration: "underline" }}
+            >
+              https://danangdoor.com/san-pham/{getProductSlug({
+                title: activeArticle.productTitle,
+                code: activeArticle.productCode
+              })}
+            </Link>
           </span>
           <span className="dot">•</span>
           <span>
-            Trạng thái: <strong>{activeArticle.status === "draft" ? "Bản nháp" : "Đã xuất bản"}</strong>
+            Nội dung được lưu cùng nút <strong>Lưu Sản Phẩm</strong>
           </span>
         </div>
         <div className="stats-right">
@@ -1340,7 +1678,7 @@ export default function AdminProductArticleEditor({
                   onClick={() => {
                     executeCommand(
                       "insertHTML",
-                      `<figure class="editor-image-figure align-center" style="max-width: 85%;"><img src="${imgUrl}" alt="${activeArticle.productTitle}" /><figcaption>Hình ảnh chi tiết ${activeArticle.productTitle}</figcaption></figure><p></p>`
+                      `<figure class="editor-image-figure align-center" style="width: 85%; max-width: 100%;"><img src="${imgUrl}" alt="${activeArticle.productTitle}" /><figcaption>Hình ảnh chi tiết ${activeArticle.productTitle}</figcaption></figure><p></p>`
                     );
                     if (showToast) showToast("Đã chèn ảnh vào bài viết!");
                   }}
@@ -1354,181 +1692,7 @@ export default function AdminProductArticleEditor({
         </div>
       )}
 
-      {/* ========================================================= */}
-      {/* 5. KHU VỰC THÔNG TIN SEO SẢN PHẨM (YÊU CẦU MỤC 2) */}
-      {/* ========================================================= */}
-      <section className="admin-seo-management-section">
-        <div className="seo-section-header">
-          <div className="seo-header-title-wrap">
-            <Sparkles size={18} className="seo-sparkle-icon" />
-            <h3>TỐI ƯU HÓA TÌM KIẾM (SEO) CHO SẢN PHẨM NÀY</h3>
-          </div>
-          <div className="seo-score-meter">
-            <span className="score-text">Chất lượng SEO:</span>
-            <div className="score-badge-circle">
-              <strong>{seoResults.score}</strong>/100
-            </div>
-          </div>
-        </div>
-
-        {/* Google SERP Snippet Preview */}
-        <div className="google-snippet-preview-card">
-          <div className="snippet-title-bar">
-            <span>Mô phỏng hiển thị trên Google Search:</span>
-          </div>
-          <div className="snippet-body">
-            <div className="google-url-row">
-              https://bossdoordanang.com.vn &gt; san-pham &gt; {activeArticle.seo?.slug || activeArticle.productCode.toLowerCase()}
-            </div>
-            <div className="google-title-row">
-              {activeArticle.seo?.title || `${activeArticle.productTitle} | Boss Đà Nẵng`}
-            </div>
-            <div className="google-desc-row">
-              {activeArticle.seo?.description ||
-                "Báo giá và thông số kỹ thuật chính thức từ nhà máy Boss Đà Nẵng. Khảo sát đo đạc tận nơi hoàn toàn miễn phí."}
-            </div>
-          </div>
-        </div>
-
-        {/* SEO Inputs Grid */}
-        <div className="seo-form-inputs-grid">
-          {/* SEO Title */}
-          <div className="seo-form-group span-2">
-            <div className="label-with-counter">
-              <label>SEO Title (Tiêu đề tìm kiếm):</label>
-              <span className={`char-counter ${(activeArticle.seo?.title?.length || 0) > 65 ? "over" : ""}`}>
-                {activeArticle.seo?.title?.length || 0}/60 ký tự (Lý tưởng: 50 - 60)
-              </span>
-            </div>
-            <input
-              type="text"
-              value={activeArticle.seo?.title || ""}
-              onChange={(e) => handleSeoChange("title", e.target.value)}
-              placeholder="Ví dụ: Cửa Kéo Công Nghệ Đức SR1 U Dày 1.3mm | Boss Đà Nẵng"
-              className="seo-input"
-            />
-          </div>
-
-          {/* Meta Description */}
-          <div className="seo-form-group span-2">
-            <div className="label-with-counter">
-              <label>Meta Description (Đoạn mô tả hiển thị trên Google):</label>
-              <span className={`char-counter ${(activeArticle.seo?.description?.length || 0) > 165 ? "over" : ""}`}>
-                {activeArticle.seo?.description?.length || 0}/160 ký tự (Lý tưởng: 140 - 160)
-              </span>
-            </div>
-            <textarea
-              rows={3}
-              value={activeArticle.seo?.description || ""}
-              onChange={(e) => handleSeoChange("description", e.target.value)}
-              placeholder="Tóm tắt nội dung hấp dẫn chứa từ khóa chính, kích thích khách hàng bấm vào xem..."
-              className="seo-textarea"
-            />
-          </div>
-
-          {/* Focus Keyword */}
-          <div className="seo-form-group">
-            <label>Focus Keyword (Từ khóa chính):</label>
-            <input
-              type="text"
-              value={activeArticle.seo?.focusKeyword || ""}
-              onChange={(e) => handleSeoChange("focusKeyword", e.target.value)}
-              placeholder="Ví dụ: Cửa kéo công nghệ Đức SR1"
-              className="seo-input"
-            />
-          </div>
-
-          {/* SEO Slug */}
-          <div className="seo-form-group">
-            <label>SEO Slug (Đường dẫn thân thiện):</label>
-            <input
-              type="text"
-              value={activeArticle.seo?.slug || ""}
-              onChange={(e) => handleSeoChange("slug", e.target.value)}
-              placeholder="cua-keo-cong-nghe-duc-sr1"
-              className="seo-input"
-            />
-          </div>
-
-          {/* Secondary Keywords (Từ khóa phụ) */}
-          <div className="seo-form-group span-2">
-            <label>Secondary Keywords (Các từ khóa phụ bổ trợ):</label>
-            <div className="secondary-keywords-input-wrapper">
-              <div className="keywords-chip-list">
-                {(activeArticle.seo?.secondaryKeywords || []).map((kw, kIdx) => (
-                  <span key={kIdx} className="keyword-chip">
-                    {kw}
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveSecondaryKeyword(kw)}
-                      className="btn-remove-chip"
-                    >
-                      ✕
-                    </button>
-                  </span>
-                ))}
-              </div>
-              <div className="add-keyword-row">
-                <input
-                  type="text"
-                  value={newKeywordInput}
-                  onChange={(e) => setNewKeywordInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      handleAddSecondaryKeyword();
-                    }
-                  }}
-                  placeholder="Nhập từ khóa phụ rồi bấm Thêm (Ví dụ: giá cửa kéo đức, cửa kéo u 1.3mm...)"
-                  className="keyword-input-box"
-                />
-                <button type="button" onClick={handleAddSecondaryKeyword} className="btn-add-keyword">
-                  <Plus size={15} /> Thêm từ khóa
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Image ALT */}
-          <div className="seo-form-group">
-            <label>Image ALT (Mô tả hình ảnh chuẩn SEO):</label>
-            <input
-              type="text"
-              value={activeArticle.seo?.imageAlt || ""}
-              onChange={(e) => handleSeoChange("imageAlt", e.target.value)}
-              placeholder="Hình ảnh cửa kéo công nghệ Đức SR1 tại Đà Nẵng"
-              className="seo-input"
-            />
-          </div>
-
-          {/* Canonical URL */}
-          <div className="seo-form-group">
-            <label>Canonical URL (Nếu có):</label>
-            <input
-              type="text"
-              value={activeArticle.seo?.canonicalUrl || ""}
-              onChange={(e) => handleSeoChange("canonicalUrl", e.target.value)}
-              placeholder="https://bossdoordanang.com.vn/san-pham/..."
-              className="seo-input"
-            />
-          </div>
-        </div>
-
-        {/* Real-time SEO Checklist */}
-        <div className="seo-checklist-card">
-          <div className="checklist-title">
-            <CheckCircle2 size={16} /> Danh sách kiểm tra chất lượng SEO:
-          </div>
-          <div className="checklist-grid">
-            {seoResults.items.map((chk) => (
-              <div key={chk.id} className={`checklist-item ${chk.passed ? "passed" : "failed"}`}>
-                <span className="status-icon-wrap">{chk.passed ? <Check size={14} /> : <X size={14} />}</span>
-                <span>{chk.label}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* SEO mặc định tự động lấy theo tên sản phẩm và link trang chi tiết sản phẩm khi lưu */}
 
       {/* ========================================================= */}
       {/* MODAL 1: CHÈN HÌNH ẢNH */}
@@ -1838,5 +2002,7 @@ export default function AdminProductArticleEditor({
       )}
     </div>
   );
-}
+});
+
+export default AdminProductArticleEditor;
 

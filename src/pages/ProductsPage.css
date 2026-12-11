@@ -470,6 +470,10 @@
   transform: translateX(4px);
 }
 
+.btn-detail-view .btn-text-mobile {
+  display: none;
+}
+
 @keyframes phoneShake {
   0% { transform: rotate(-12deg) scale(1.1); }
   100% { transform: rotate(12deg) scale(1.1); }
@@ -478,6 +482,7 @@
 .btn-quick-call {
   background: #e30613;
   color: white;
+  border: none;
   border-radius: 20px;
   padding: 8px 12px;
   font-size: 10px;
@@ -485,6 +490,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
+  cursor: pointer;
   text-decoration: none;
   transition: all 0.3s ease;
 }
@@ -998,82 +1004,116 @@
   .category-pills::-webkit-scrollbar {
     display: none;
   }
-  .pill-btn {
-    padding: 7px 14px;
-    font-size: 10.5px;
-    font-weight: 750;
+  .products-page-container .pill-btn {
+    padding: 7px 13px !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
     border-radius: 20px;
     white-space: nowrap;
     flex-shrink: 0;
-    letter-spacing: 0.3px;
+    letter-spacing: 0.2px;
   }
-  .results-count {
-    font-size: 11.5px;
-    color: #64748b;
+  .products-page-container .results-count {
+    font-size: 12px !important;
+    color: #475569;
     font-weight: 500;
   }
 
   /* 3. PRODUCT CARDS */
-  .products-page-grid {
+  .products-page-container .products-page-grid {
     grid-template-columns: repeat(2, 1fr);
     gap: 10px;
     margin-bottom: 14px;
   }
-  .product-page-card {
+  .products-page-container .product-page-card {
     border-radius: 12px;
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
   }
-  .card-image-wrap {
+  .products-page-container .card-image-wrap {
     height: auto;
     aspect-ratio: 1 / 1;
   }
-  .card-details {
-    padding: 10px 8px;
+  .products-page-container .card-details {
+    padding: 9px 8px 10px !important;
     align-items: center;
     text-align: center;
   }
-  .card-header-icon {
+  .products-page-container .card-header-icon {
     justify-content: center;
-    margin-bottom: 4px;
+    margin-bottom: 4px !important;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
   }
-  .icon-box,
-  .card-desc,
-  .card-specs-mini,
-  .product-badge,
-  .product-code-tag,
-  .card-overlay-btn {
+  .products-page-container .icon-box,
+  .products-page-container .card-desc,
+  .products-page-container .card-specs-mini,
+  .products-page-container .product-badge,
+  .products-page-container .product-code-tag,
+  .products-page-container .card-overlay-btn {
     display: none;
   }
-  .card-header-icon h3 {
-    font-size: 12px;
-    font-weight: 750;
-    line-height: 1.35;
+  .products-page-container .card-header-icon h3 {
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    line-height: 1.38 !important;
+    letter-spacing: -0.1px !important;
     margin: 0;
     display: -webkit-box;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
+    word-break: break-word;
   }
-  .product-price {
-    font-size: 12.5px;
-    font-weight: 850;
-    margin: 3px 0 6px;
+  .products-page-container .product-price {
+    font-size: 12px !important;
+    font-weight: 800 !important;
+    line-height: 1.25 !important;
+    margin: 2px 0 8px !important;
   }
-  .card-footer-actions {
-    justify-content: center;
-    flex-direction: column;
+  .products-page-container .card-footer-actions {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
     width: 100%;
-    gap: 5px;
-    margin-top: 4px;
+    gap: 6px !important;
+    margin-top: auto !important;
   }
-  .btn-detail-view,
-  .btn-quick-call {
-    font-size: 10px;
-    font-weight: 750;
-    padding: 6px 8px;
-    min-height: 30px;
-    justify-content: center;
-    border-radius: 7px;
+  .products-page-container .btn-detail-view .btn-text-desktop {
+    display: none !important;
+  }
+  .products-page-container .btn-detail-view .btn-text-mobile {
+    display: inline !important;
+  }
+  .products-page-container .btn-detail-view,
+  .products-page-container .btn-quick-call {
+    font-size: 10.5px !important;
+    font-weight: 700 !important;
+    line-height: 1.15 !important;
+    padding: 6px 4px !important;
+    min-height: 29px !important;
+    justify-content: center !important;
+    border-radius: 20px !important;
+    white-space: nowrap !important;
+    width: 100% !important;
+    gap: 3px !important;
+  }
+  .products-page-container .btn-detail-view svg,
+  .products-page-container .btn-quick-call svg {
+    width: 11.5px !important;
+    height: 11.5px !important;
+    flex-shrink: 0 !important;
+  }
+  .products-page-container .btn-detail-view {
+    background: #ffffff !important;
+    color: #004d32 !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+  }
+  .products-page-container .btn-quick-call {
+    background: linear-gradient(135deg, #fcd34d 0%, #f5bd20 100%) !important;
+    color: #004d32 !important;
+    border: none !important;
+    box-shadow: 0 2px 6px rgba(245, 189, 32, 0.28) !important;
   }
 
   /* 4. GUARANTEE BAR TINH GỌN 2 CỘT TIẾT KIỆM DIỆN TÍCH */
@@ -1159,15 +1199,20 @@
   .hero-banner-content p {
     font-size: 0.8rem;
   }
-  .card-header-icon h3 {
-    font-size: 11.5px;
+  .products-page-container .card-header-icon h3 {
+    font-size: 11px !important;
   }
-  .product-price {
-    font-size: 12px;
+  .products-page-container .product-price {
+    font-size: 11.5px !important;
   }
-  .pill-btn {
-    padding: 6px 12px;
-    font-size: 10px;
+  .products-page-container .btn-detail-view,
+  .products-page-container .btn-quick-call {
+    font-size: 9.8px !important;
+    padding: 6px 3px !important;
+  }
+  .products-page-container .pill-btn {
+    padding: 6px 11px !important;
+    font-size: 10.5px !important;
   }
   .catalog-guarantee-bar {
     padding: 10px 8px;

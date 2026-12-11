@@ -684,7 +684,9 @@ export default function ProductPricing() {
       // 1. Fetch from backend API
       if (import.meta.env.VITE_API_URL) {
         try {
-          const res = await fetch(`${import.meta.env.VITE_API_URL}/api/product-articles/${code}`);
+          const res = await fetch(`${import.meta.env.VITE_API_URL}/api/product-articles/${code}`, {
+            cache: "no-store"
+          });
           const json = await res.json();
           if (json.success && json.data) {
             foundArticle = json.data;
@@ -694,20 +696,29 @@ export default function ProductPricing() {
         }
       }
 
-      // 2. Fallback to localStorage
-      if (!foundArticle) {
-        const local = localStorage.getItem("boss_admin_product_articles");
-        if (local) {
-          try {
-            const list = JSON.parse(local);
-            foundArticle = list.find(
-              (a) =>
-                a.productCode?.toUpperCase() === code.toUpperCase() ||
-                (a.seo?.slug && code.toLowerCase().includes(a.seo.slug.toLowerCase()))
-            );
-          } catch (e) {
-            console.error(e);
+      // 2. Fallback / newer check from localStorage
+      const local = localStorage.getItem("boss_admin_product_articles");
+      if (local) {
+        try {
+          const list = JSON.parse(local);
+          const localMatch = list.find(
+            (a) =>
+              a.productCode?.toUpperCase() === code.toUpperCase() ||
+              (a.seo?.slug && code.toLowerCase().includes(a.seo.slug.toLowerCase()))
+          );
+          if (localMatch) {
+            if (!foundArticle) {
+              foundArticle = localMatch;
+            } else {
+              const apiTime = foundArticle.updatedAt ? new Date(foundArticle.updatedAt).getTime() : 0;
+              const localTime = localMatch.updatedAt ? new Date(localMatch.updatedAt).getTime() : 0;
+              if (localTime > apiTime) {
+                foundArticle = localMatch;
+              }
+            }
           }
+        } catch (e) {
+          console.error(e);
         }
       }
 

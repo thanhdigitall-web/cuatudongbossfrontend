@@ -1,5 +1,3 @@
-import { DEFAULT_PRODUCT_ARTICLES } from "../data/defaultProductArticles";
-
 /**
  * Trích xuất đoạn văn đầu tiên từ mã HTML bài viết Word Editor
  */
@@ -52,14 +50,7 @@ export function getProductCardDescription(product) {
         console.warn("Error reading boss_admin_product_articles:", e);
       }
 
-      // 2. Nếu chưa có trong localStorage, lấy từ danh sách mặc định
-      if (!foundArticle) {
-        foundArticle = DEFAULT_PRODUCT_ARTICLES.find(
-          (a) => a.productCode && a.productCode.toUpperCase() === code
-        );
-      }
-
-      // 3. Trích xuất đoạn văn đầu tiên trong nội dung bài viết
+      // 2. Trích xuất đoạn văn đầu tiên trong nội dung bài viết
       if (foundArticle && foundArticle.content) {
         const extracted = extractArticleFirstParagraph(foundArticle.content);
         if (extracted) {

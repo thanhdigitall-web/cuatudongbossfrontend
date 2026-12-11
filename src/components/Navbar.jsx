@@ -7,61 +7,66 @@ import {
 import { useAuth } from "../context/AuthContext";
 import { DEFAULT_PRICE_QUOTES } from "../data/defaultPriceQuotes";
 import { DEFAULT_SERVICES } from "../data/defaultServices";
-import { getServiceSlug } from "../utils/slug";
+import { getServiceSlug, getProductSlug } from "../utils/slug";
+import { formatProductPrice } from "../utils/priceFormatter";
 
 export const FLYOUT_PRODUCT_NAV_DATA = [
   {
     categoryKey: "cuacuon",
     title: "Cửa Cuốn",
-    subtitle: "Công nghệ Đức & Úc cao cấp",
-    badgeCount: "5 dòng",
+    subtitle: "Công nghệ Đức, Úc & Đài Loan",
+    badgeCount: "4 dòng",
     icon: <DoorClosed size={18} />,
     items: [
-      { name: "Cửa cuốn khe thoáng Đức", tag: "", desc: "Cách âm, thoáng khí, hợp kim nhôm 6063", query: "Khe thoáng Đức" },
-      { name: "Cửa cuốn BossDoor cao cấp AI", tag: "CÔNG NGHỆ AI", desc: "Cảm biến chống xô, báo động qua điện thoại", query: "Cao cấp" },
-      { name: "Cửa cuốn tấm liền Úc siêu êm", tag: "BÁN CHẠY", desc: "Vận hành êm ái 99%, có còi báo động", query: "Tấm liền Úc" },
-      { name: "Cửa cuốn công nghệ Đài Loan", tag: "", desc: "Chi phí tối ưu, tôn mạ màu bền đẹp", query: "Đài Loan" },
-      { name: "Cửa cuốn song ngang - mắc võng", tag: "", desc: "Thông thoáng tối đa cho TTTM, Showroom", query: "Song ngang" },
+      {
+        name: "Cửa cuốn khe thoáng Đức",
+        tag: "",
+        desc: "Cách âm, thoáng khí, hợp kim nhôm 6063",
+        to: `/san-pham?cat=cuacuon&search=${encodeURIComponent("Khe thoáng Đức")}`
+      },
+      {
+        name: "Cửa cuốn Đài Loan",
+        tag: "",
+        desc: "Chi phí tối ưu, tôn mạ màu bền đẹp",
+        to: `/san-pham?cat=cuacuon&search=${encodeURIComponent("Đài Loan")}`
+      },
+      {
+        name: "Cửa cuốn tấm liền Úc",
+        tag: "",
+        desc: "Vận hành êm ái, thép mạ màu bền bỉ",
+        to: `/san-pham?cat=cuacuon&search=${encodeURIComponent("Tấm liền Úc")}`
+      },
+      {
+        name: "Cửa cuốn song ngang - mắc võng",
+        tag: "",
+        desc: "Thông thoáng tối đa cho TTTM, Showroom",
+        to: `/san-pham?cat=cuacuon&search=${encodeURIComponent("Song ngang")}`
+      }
     ]
   },
   {
     categoryKey: "phukien",
     title: "Phụ Kiện Cửa Cuốn",
-    subtitle: "Đồng bộ chính hãng 100%",
-    badgeCount: "4 linh kiện",
+    subtitle: "Sản phẩm trong hệ thống",
+    badgeCount: "0 linh kiện",
     icon: <Cpu size={18} />,
-    items: [
-      { name: "Mô tơ cửa cuốn lõi đồng 100%", tag: "BH 5 NĂM", desc: "Tải trọng từ 300kg - 1000kg cực khỏe", query: "Mô tơ" },
-      { name: "Bình lưu điện UPS dự phòng 72h", tag: "KHUYÊN DÙNG", desc: "Tự sạc xả thông minh, không lo mất điện", query: "Bình lưu điện" },
-      { name: "Bộ điều khiển qua Smartphone", tag: "SMART", desc: "Đóng mở cửa từ xa mọi lúc mọi nơi qua app", query: "Điều khiển qua điện thoại" },
-      { name: "Tay remote & hộp mã nhảy Rolling Code", tag: "AN TOÀN", desc: "Mã hóa chống sao chép và chống dò sóng", query: "Tay điều khiển" },
-    ]
+    items: []
   },
   {
     categoryKey: "cuakeo",
     title: "Cửa Kéo",
-    subtitle: "Cửa kéo Đài Loan & CN Đức",
-    badgeCount: "4 mẫu",
+    subtitle: "Sản phẩm trong hệ thống",
+    badgeCount: "0 mẫu",
     icon: <Sliders size={18} />,
-    items: [
-      { name: "Cửa kéo CN Đức sơn AkzoNobel", tag: "CAO CẤP", desc: "Thanh nhôm định hình phủ sơn tĩnh điện", query: "Cửa kéo CN Đức" },
-      { name: "Cửa kéo Đài Loan có/không lá", tag: "BÁN CHẠY", desc: "Tôn mạ màu nhập khẩu Đài Loan cao cấp", query: "Cửa kéo Đài Loan" },
-      { name: "Cửa kéo không lá lấy sáng 95%", tag: "THÔNG THOÁNG", desc: "Đón gió mát & ánh sáng tự nhiên", query: "Cửa kéo không lá" },
-      { name: "Cửa kéo Inox 304 cao cấp", tag: "SIÊU BỀN", desc: "Không gỉ sét, sáng bóng theo thời gian", query: "Cửa kéo Inox" },
-    ]
+    items: []
   },
   {
     categoryKey: "cuatudong",
     title: "Cổng & Cửa Tự Động",
-    subtitle: "Nhập khẩu Italia & Nhật Bản",
-    badgeCount: "4 giải pháp",
+    subtitle: "Sản phẩm trong hệ thống",
+    badgeCount: "0 giải pháp",
     icon: <Zap size={18} />,
-    items: [
-      { name: "Cổng mở tự động âm sàn Italia IP67", tag: "NHẬP KHẨU", desc: "Tải trọng 800kg/cánh, kháng nước tuyệt đối", query: "Cổng tự động" },
-      { name: "Cửa trượt tự động Kaba/Nabco Nhật", tag: "SMART", desc: "Cảm biến mắt thần hồng ngoại nhạy bén", query: "Cửa tự động" },
-      { name: "Mái hiên & rèm che tự động Nắng Gió", tag: "MỚI", desc: "Cảm biến mưa gió tự cuốn thông minh", query: "Mái hiên, rèm che tự động" },
-      { name: "Cửa kính thủy lực lề sàn Häfele Đức", tag: "SANG TRỌNG", desc: "Bản lề sàn chịu lực, kẹp kính inox 304", query: "Cửa kính lề sàn" },
-    ]
+    items: []
   }
 ];
 
@@ -196,7 +201,7 @@ export default function Navbar() {
     try {
       const apiUrl = import.meta.env.VITE_API_URL;
       if (apiUrl) {
-        const res = await fetch(`${apiUrl}/api/products`);
+        const res = await fetch(`${apiUrl}/api/products`, { cache: "no-store" });
         const json = await res.json();
         if (json.success && Array.isArray(json.data)) {
           setDbProducts(json.data);
@@ -255,45 +260,69 @@ export default function Navbar() {
     };
   }, []);
 
-  // Tự động kết hợp danh mục chuẩn với bất kỳ loại sản phẩm (subCategory) nào mới được thêm trong Admin
+  // Kết hợp 4 dòng Cửa Cuốn bắt buộc + dữ liệu sản phẩm thật từ Database/Admin
   const dynamicNavData = useMemo(() => {
     return FLYOUT_PRODUCT_NAV_DATA.map((cat) => {
-      const items = [...cat.items];
-      const prodsInCat = dbProducts.filter(
-        (p) => p.category && p.category.toLowerCase() === cat.categoryKey.toLowerCase()
+      const prodsInCat = (dbProducts || []).filter(
+        (p) => p && p.category && p.category.toLowerCase() === cat.categoryKey.toLowerCase()
       );
 
-      const existingNames = new Set(
-        items.map((i) => i.name.trim().toLowerCase())
-      );
+      let items = [];
+      if (cat.categoryKey === "cuacuon") {
+        items = [...cat.items];
+        const existingNames = new Set(items.map((i) => i.name.trim().toLowerCase()));
 
-      prodsInCat.forEach((p) => {
-        const sub = (p.subCategory || "").trim();
-        if (!sub) return;
-
-        const subLower = sub.toLowerCase();
-        if (!existingNames.has(subLower)) {
-          existingNames.add(subLower);
-          items.push({
-            name: sub,
-            tag: (p.badge && !/hot/i.test(p.badge)) ? p.badge : "MỚI",
-            desc: p.description
+        prodsInCat.forEach((p) => {
+          const sub = (p.subCategory || "").trim();
+          if (!sub) return;
+          const subLower = sub.toLowerCase();
+          if (!existingNames.has(subLower)) {
+            existingNames.add(subLower);
+            items.push({
+              name: sub,
+              tag: (p.badge && !/hot/i.test(p.badge)) ? p.badge : "MỚI",
+              desc: p.description
+                ? (p.description.length > 55 ? p.description.slice(0, 52) + "..." : p.description)
+                : `Dòng sản phẩm ${sub} chính hãng Boss Đà Nẵng`,
+              to: `/san-pham?cat=cuacuon&search=${encodeURIComponent(sub)}`
+            });
+          }
+        });
+      } else {
+        items = prodsInCat.map((p) => {
+          const priceLabel = p.price ? formatProductPrice(p.price, p.category) : "";
+          const subDesc = p.subCategory || priceLabel || (
+            p.description
               ? (p.description.length > 55 ? p.description.slice(0, 52) + "..." : p.description)
-              : `Dòng sản phẩm ${sub} chính hãng Boss Đà Nẵng`,
-            query: sub
-          });
-        }
-      });
+              : ""
+          );
+          return {
+            name: p.title || p.code || "Sản phẩm",
+            tag: (p.badge && !/hot/i.test(p.badge)) ? p.badge : (p.code || ""),
+            desc: subDesc,
+            to: `/san-pham/${getProductSlug(p)}`,
+            product: p
+          };
+        });
+      }
 
       const countSuffix =
         cat.categoryKey === "phukien"
           ? "linh kiện"
           : cat.categoryKey === "cuatudong"
           ? "giải pháp"
+          : cat.categoryKey === "cuakeo"
+          ? "mẫu"
           : "dòng";
 
       return {
         ...cat,
+        subtitle:
+          cat.categoryKey === "cuacuon"
+            ? cat.subtitle
+            : items.length > 0
+              ? `${items.length} sản phẩm hiện có`
+              : "Chưa có sản phẩm",
         items,
         badgeCount: `${items.length} ${countSuffix}`
       };
@@ -587,25 +616,32 @@ export default function Navbar() {
                     </div>
 
                     <div className="flyout-sub-grid">
-                      {activeCatData.items.map((sub, sIdx) => (
-                        <Link
-                          key={sIdx}
-                          to={`/san-pham?search=${encodeURIComponent(sub.query)}`}
-                          onClick={() => setMegaOpen(false)}
-                          className="flyout-sub-item"
-                        >
-                          <div className="sub-item-content">
-                            <div className="sub-item-header">
-                              <span className="sub-item-name">{sub.name}</span>
-                              {sub.tag && <span className="sub-item-badge">{sub.tag}</span>}
+                      {activeCatData.items.length > 0 ? (
+                        activeCatData.items.map((sub, sIdx) => (
+                          <Link
+                            key={sub.product?._id || sIdx}
+                            to={sub.to}
+                            state={sub.product ? { product: sub.product } : undefined}
+                            onClick={() => setMegaOpen(false)}
+                            className="flyout-sub-item"
+                          >
+                            <div className="sub-item-content">
+                              <div className="sub-item-header">
+                                <span className="sub-item-name">{sub.name}</span>
+                                {sub.tag && <span className="sub-item-badge">{sub.tag}</span>}
+                              </div>
+                              {sub.desc && <span className="sub-item-desc">{sub.desc}</span>}
                             </div>
-                            {sub.desc && <span className="sub-item-desc">{sub.desc}</span>}
-                          </div>
-                          <div className="sub-arrow-box">
-                            <ChevronRight size={14} className="sub-arrow-icon" />
-                          </div>
-                        </Link>
-                      ))}
+                            <div className="sub-arrow-box">
+                              <ChevronRight size={14} className="sub-arrow-icon" />
+                            </div>
+                          </Link>
+                        ))
+                      ) : (
+                        <div style={{ gridColumn: "1 / -1", padding: "18px 14px", color: "#94a3b8", fontSize: "13px" }}>
+                          Chưa có sản phẩm nào được thêm trong danh mục <strong>{activeCatData.title}</strong>.
+                        </div>
+                      )}
                     </div>
 
                     {/* Sleek Bottom CTA Banner Inside Dropdown */}
@@ -645,30 +681,33 @@ export default function Navbar() {
                           <span className="cat-title-text">{cat.title}</span>
                         </Link>
 
-                        <button
-                          type="button"
-                          className="mobile-cat-expand-btn"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            setMobileExpandedCatKey(isCatExpanded ? null : cat.categoryKey);
-                          }}
-                          aria-label={`Mở rộng danh mục ${cat.title}`}
-                        >
-                          <ChevronDown 
-                            size={16} 
-                            className={`cat-chevron ${isCatExpanded ? "rotate-chevron" : ""}`} 
-                          />
-                        </button>
+                        {cat.items.length > 0 && (
+                          <button
+                            type="button"
+                            className="mobile-cat-expand-btn"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              setMobileExpandedCatKey(isCatExpanded ? null : cat.categoryKey);
+                            }}
+                            aria-label={`Mở rộng danh mục ${cat.title}`}
+                          >
+                            <ChevronDown 
+                              size={16} 
+                              className={`cat-chevron ${isCatExpanded ? "rotate-chevron" : ""}`} 
+                            />
+                          </button>
+                        )}
                       </div>
 
-                      {/* Khi bấm vào mũi tên thì trượt mở ra các dòng con */}
-                      {isCatExpanded && (
+                      {/* Khi bấm vào mũi tên thì trượt mở ra các sản phẩm trong DB */}
+                      {isCatExpanded && cat.items.length > 0 && (
                         <div className="mobile-flyout-subitems-box">
                           {cat.items.map((sub, sIdx) => (
                             <Link
-                              key={sIdx}
-                              to={`/san-pham?search=${encodeURIComponent(sub.query)}`}
+                              key={sub.product?._id || sIdx}
+                              to={sub.to}
+                              state={sub.product ? { product: sub.product } : undefined}
                               onClick={() => {
                                 setMenu(false);
                                 setMobileProdExpanded(false);

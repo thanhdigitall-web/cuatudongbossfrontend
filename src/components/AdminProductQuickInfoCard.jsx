@@ -455,17 +455,25 @@ export default function AdminProductQuickInfoCard({
 
       if (onSaveProduct) {
         const res = await onSaveProduct(payload);
-        if (res && res.success && res.data && res.data._id) {
-          setFormData((prev) => ({
-            ...prev,
-            _id: res.data._id,
-            code: res.data.code || newCode,
-            image: primaryImage,
-            images: currentImages
-          }));
-          if (onSelectProductCode && (res.data.code || newCode)) {
-            onSelectProductCode(res.data.code || newCode);
+        if (res && res.success) {
+          if (res.data && res.data._id) {
+            setFormData((prev) => ({
+              ...prev,
+              _id: res.data._id,
+              code: res.data.code || newCode,
+              image: primaryImage,
+              images: currentImages
+            }));
           }
+          if (onSelectProductCode && (res.data?.code || newCode)) {
+            onSelectProductCode(res.data?.code || newCode);
+          }
+          setUrlInput("");
+          if (onBackToList) {
+            onBackToList();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }
+          return;
         } else if (res && !res.success) {
           if (showToast) showToast(`❌ Lỗi lưu sản phẩm: ${res.message || "Vui lòng kiểm tra lại thông tin"}`);
         }

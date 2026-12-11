@@ -6,7 +6,6 @@ import {
   Home, AlignJustify, ArrowRightLeft, Columns, Eye, X, Check, Filter, Sparkles, PhoneCall, Tag
 } from "lucide-react";
 import CategorySeoContent from "../components/CategorySeoContent";
-import { DEFAULT_PRODUCT_ARTICLES } from "../data/defaultProductArticles";
 import { getProductCardDescription } from "../utils/productDescriptionHelper";
 import { formatProductPrice } from "../utils/priceFormatter";
 import { getProductSlug } from "../utils/slug.js";
@@ -562,7 +561,9 @@ export default function ProductsPage() {
                         const targetSlug = getProductSlug(product);
                         navigate(`/san-pham/${targetSlug}`, { state: { product: serializableProduct } });
                       }}>
-                        XEM CHI TIẾT <ArrowRight size={14} />
+                        <span className="btn-text-desktop">XEM CHI TIẾT</span>
+                        <span className="btn-text-mobile">Chi tiết</span>
+                        <ArrowRight size={14} />
                       </button>
                       <button
                         className="btn-quick-call"

@@ -554,10 +554,17 @@
 
   .seo-body-content p,
   .rich-word-rendered-content p {
+    font-size: 14.5px !important;
     margin-bottom: 12px !important;
     text-align: left !important;
     line-height: 1.68 !important;
     color: #334155 !important;
+  }
+
+  .rich-word-rendered-content p span,
+  .rich-word-rendered-content li span {
+    font-size: 14.5px !important;
+    line-height: 1.68 !important;
   }
 
   /* Headings trong bài viết rich word */
@@ -642,9 +649,26 @@
 
   .seo-lead-text,
   .seo-body-content,
-  .rich-word-rendered-content {
+  .rich-word-rendered-content,
+  .rich-word-rendered-content p,
+  .rich-word-rendered-content li,
+  .rich-word-rendered-content p span,
+  .rich-word-rendered-content li span {
     font-size: 14px !important;
     line-height: 1.65 !important;
+  }
+
+  .rich-word-rendered-content h1 {
+    font-size: 17.5px !important;
+  }
+
+  .rich-word-rendered-content h2,
+  .seo-content-h3 {
+    font-size: 16px !important;
+  }
+
+  .rich-word-rendered-content h3 {
+    font-size: 14.8px !important;
   }
 }
 

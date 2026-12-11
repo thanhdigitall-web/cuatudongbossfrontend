@@ -836,7 +836,8 @@
   }
 
   .pricing-article-wrapper .editor-image-figure {
-    margin: 16px 0 !important;
+    margin: 16px auto !important;
+    max-width: 100%;
   }
 
   .pricing-article-wrapper .editor-image-figure figcaption {
@@ -3563,7 +3564,8 @@
   }
 
   .pricing-article-wrapper .editor-image-figure {
-    margin: 16px 0 !important;
+    margin: 16px auto !important;
+    max-width: 100%;
   }
 
   .pricing-article-wrapper .editor-image-figure figcaption {

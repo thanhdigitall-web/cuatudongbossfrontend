@@ -883,9 +883,7 @@
 
 /* Header bài viết */
 .article-continuous-header {
-  margin-bottom: 32px;
-  padding-bottom: 24px;
-  border-bottom: 2px solid #f1f5f9;
+  margin-bottom: 26px;
 }
 
 /* Thanh Banner Tiêu Đề Nổi Bật Siêu Cấp */
@@ -901,7 +899,7 @@
   border-radius: 14px;
   border: 2px solid #f5bd20;
   box-shadow: 0 8px 24px rgba(0, 77, 50, 0.35), 0 0 16px rgba(245, 189, 32, 0.45);
-  margin-bottom: 20px;
+  margin-bottom: 0;
   position: relative;
   overflow: hidden;
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
@@ -1233,8 +1231,6 @@
   /* Header bài viết chi tiết sản phẩm trên mobile: tinh gọn, không choán hết màn hình */
   .article-continuous-header {
     margin-bottom: 16px !important;
-    padding-bottom: 12px !important;
-    border-bottom: 1px solid #e2e8f0 !important;
   }
 
   .article-header-tag {
@@ -1249,7 +1245,7 @@
     background: linear-gradient(135deg, #003622 0%, #004d32 45%, #056844 100%) !important;
     border: 2px solid #f5bd20 !important;
     box-shadow: 0 6px 20px rgba(0, 77, 50, 0.35), 0 0 14px rgba(245, 189, 32, 0.4) !important;
-    margin-bottom: 14px !important;
+    margin-bottom: 0 !important;
     max-width: 100% !important;
   }
 
@@ -1381,13 +1377,14 @@
 
   .editor-image-figure {
     margin: 16px auto !important;
+    max-width: 100%;
   }
 
   .editor-image-figure.align-left,
   .editor-image-figure.align-right {
     float: none !important;
-    margin: 14px 0 !important;
-    max-width: 100% !important;
+    margin: 14px auto !important;
+    max-width: 100%;
   }
 
   .editor-content-table {
