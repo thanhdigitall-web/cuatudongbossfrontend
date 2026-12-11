@@ -165,7 +165,7 @@ export default function Projects() {
       setLoading(true);
       try {
         const apiUrl = import.meta.env.VITE_API_URL || '';
-        const res = await fetch(`${apiUrl}/api/projects`);
+        const res = await fetch(`${apiUrl}/api/projects`, { cache: "no-store" });
         const data = await res.json();
         if (data.success && Array.isArray(data.data)) {
           let localProjects = [];

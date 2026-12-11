@@ -228,7 +228,7 @@ export default function ProjectDetail() {
         try {
           const backendBase = import.meta.env.VITE_API_URL || '';
           if (backendBase) {
-            const res = await fetch(`${backendBase}/api/projects`);
+            const res = await fetch(`${backendBase}/api/projects`, { cache: "no-store" });
             if (res.ok) {
               const json = await res.json();
               if (json && json.success && Array.isArray(json.data)) {

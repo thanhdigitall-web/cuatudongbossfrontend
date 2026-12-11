@@ -169,6 +169,7 @@ export default function Admin() {
   const [editingService, setEditingService] = useState(null);
   const serviceFormRef = useRef(null);
   const productArticleEditorRef = useRef(null);
+  const isAutoSyncingLocalRef = useRef(false);
   const [isUploadingServiceImg, setIsUploadingServiceImg] = useState(false);
   const [isUploadingProductImg, setIsUploadingProductImg] = useState(false);
   const [isUploadingProjectImg, setIsUploadingProjectImg] = useState(false);
@@ -291,11 +292,11 @@ export default function Admin() {
       const backendBase = import.meta.env.VITE_API_URL || "";
       const [resC, resP, resPr, resN, resS, resR] = await Promise.all([
         fetch(`${backendBase}/api/contacts`).catch(() => null),
-        fetch(`${backendBase}/api/products`).catch(() => null),
-        fetch(`${backendBase}/api/projects`).catch(() => null),
-        fetch(`${backendBase}/api/news`).catch(() => null),
-        fetch(`${backendBase}/api/services`).catch(() => null),
-        fetch(`${backendBase}/api/reviews`).catch(() => null)
+        fetch(`${backendBase}/api/products`, { cache: "no-store" }).catch(() => null),
+        fetch(`${backendBase}/api/projects`, { cache: "no-store" }).catch(() => null),
+        fetch(`${backendBase}/api/news`, { cache: "no-store" }).catch(() => null),
+        fetch(`${backendBase}/api/services`, { cache: "no-store" }).catch(() => null),
+        fetch(`${backendBase}/api/reviews`, { cache: "no-store" }).catch(() => null)
       ]);
       const dataC = resC && resC.ok ? await resC.json().catch(() => null) : null;
       const dataP = resP && resP.ok ? await resP.json().catch(() => null) : null;
@@ -312,6 +313,9 @@ export default function Admin() {
         setContacts(pureContacts);
       }
       if (dataP && dataP.success) setProducts(dataP.data);
+
+      let migratedToDbCount = 0;
+
       let localProjects = [];
       try {
         const localPr = localStorage.getItem("boss_admin_projects");
@@ -320,8 +324,10 @@ export default function Admin() {
           if (Array.isArray(parsed)) localProjects = parsed.filter(p => p && typeof p === 'object');
         }
       } catch (_) { }
-      if (dataPr && dataPr.success && Array.isArray(dataPr.data) && dataPr.data.length > 0) {
+      if (dataPr && dataPr.success && Array.isArray(dataPr.data)) {
         const validApi = dataPr.data.filter(p => p && typeof p === 'object');
+        const unsyncedLocalProjects = [];
+
         // Hợp nhất dữ liệu API với localStorage để luôn bảo lưu bài viết người dùng đã lưu
         const merged = validApi.map((apiP) => {
           const apiId = String(apiP._id || apiP.id || '').trim();
@@ -339,6 +345,8 @@ export default function Admin() {
             return {
               ...apiP,
               ...localMatch,
+              _id: apiP._id,
+              id: apiP._id,
               content: (typeof localMatch.content === 'string' && localMatch.content.trim())
                 ? localMatch.content
                 : (typeof apiP.content === 'string' ? apiP.content : "")
@@ -347,7 +355,7 @@ export default function Admin() {
           return apiP;
         });
 
-        // Bổ sung các dự án chỉ có trên localStorage
+        // Bổ sung các dự án chưa có trên MongoDB (bị lưu tạm với _id: "proj-...")
         localProjects.forEach((lp) => {
           if (!lp) return;
           const lpId = String(lp._id || lp.id || '').trim();
@@ -361,18 +369,55 @@ export default function Admin() {
             if (pTitle && lpTitle && pTitle === lpTitle) return true;
             return false;
           });
-          if (!exists) merged.push(lp);
+          if (!exists) {
+            merged.push(lp);
+            if (!isMongoObjectId(lpId)) {
+              unsyncedLocalProjects.push(lp);
+            }
+          }
         });
+
+        // Tự động đẩy các công trình từng bị kẹt ở localStorage lên MongoDB Atlas (không tạo trùng)
+        if (unsyncedLocalProjects.length > 0 && backendBase && !isAutoSyncingLocalRef.current) {
+          for (const lp of unsyncedLocalProjects) {
+            try {
+              const apiPayload = { ...lp };
+              delete apiPayload._id;
+              delete apiPayload.id;
+              const saveRes = await fetch(`${backendBase}/api/projects`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(apiPayload)
+              });
+              const saveJson = saveRes.ok ? await saveRes.json().catch(() => null) : null;
+              if (saveJson && saveJson.success && saveJson.data) {
+                const lpOldId = String(lp._id || lp.id || "");
+                const lpOldTitle = String(lp.title || "").trim().toLowerCase();
+                const idx = merged.findIndex(
+                  (m) =>
+                    (lpOldId && String(m._id || m.id || "") === lpOldId) ||
+                    (lpOldTitle && String(m.title || "").trim().toLowerCase() === lpOldTitle)
+                );
+                if (idx >= 0) {
+                  merged[idx] = saveJson.data;
+                }
+                migratedToDbCount++;
+              }
+            } catch (_) { }
+          }
+        }
 
         // Sắp xếp bài viết mới nhất lên đầu tiên
         merged.sort(sortByNewest);
 
         setProjects(merged);
         localStorage.setItem("boss_admin_projects", JSON.stringify(merged));
+        window.dispatchEvent(new CustomEvent("boss_projects_updated", { detail: merged }));
       } else if (localProjects.length > 0) {
         localProjects.sort(sortByNewest);
         setProjects(localProjects);
       }
+
       let localNews = [];
       try {
         const localN = localStorage.getItem("boss_admin_news");
@@ -381,8 +426,10 @@ export default function Admin() {
           if (Array.isArray(parsed)) localNews = parsed.filter(n => n && typeof n === 'object');
         }
       } catch (_) { }
-      if (dataN && dataN.success && Array.isArray(dataN.data) && dataN.data.length > 0) {
+      if (dataN && dataN.success && Array.isArray(dataN.data)) {
         const validApi = dataN.data.filter(n => n && typeof n === 'object');
+        const unsyncedLocalNews = [];
+
         const mergedNews = validApi.map((apiN) => {
           const apiId = String(apiN._id || apiN.id || '').trim();
           const apiTitle = String(apiN.title || '').trim().toLowerCase();
@@ -400,6 +447,8 @@ export default function Admin() {
             return {
               ...apiN,
               ...localMatch,
+              _id: apiN._id,
+              id: apiN._id,
               content: (typeof localMatch.content === 'string' && localMatch.content.trim())
                 ? localMatch.content
                 : (typeof apiN.content === 'string' ? apiN.content : "")
@@ -407,6 +456,7 @@ export default function Admin() {
           }
           return apiN;
         });
+
         localNews.forEach((ln) => {
           if (!ln) return;
           const lnId = String(ln._id || ln.id || '').trim();
@@ -419,17 +469,57 @@ export default function Admin() {
             if (nTitle && lnTitle && nTitle === lnTitle) return true;
             return false;
           });
-          if (!exists) mergedNews.push(ln);
+          if (!exists) {
+            mergedNews.push(ln);
+            if (!isMongoObjectId(lnId)) {
+              unsyncedLocalNews.push(ln);
+            }
+          }
         });
+
+        if (unsyncedLocalNews.length > 0 && backendBase && !isAutoSyncingLocalRef.current) {
+          for (const ln of unsyncedLocalNews) {
+            try {
+              const apiPayload = { ...ln };
+              delete apiPayload._id;
+              delete apiPayload.id;
+              const saveRes = await fetch(`${backendBase}/api/news`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(apiPayload)
+              });
+              const saveJson = saveRes.ok ? await saveRes.json().catch(() => null) : null;
+              if (saveJson && saveJson.success && saveJson.data) {
+                const lnOldId = String(ln._id || ln.id || "");
+                const lnOldTitle = String(ln.title || "").trim().toLowerCase();
+                const idx = mergedNews.findIndex(
+                  (m) =>
+                    (lnOldId && String(m._id || m.id || "") === lnOldId) ||
+                    (lnOldTitle && String(m.title || "").trim().toLowerCase() === lnOldTitle)
+                );
+                if (idx >= 0) {
+                  mergedNews[idx] = saveJson.data;
+                }
+                migratedToDbCount++;
+              }
+            } catch (_) { }
+          }
+        }
+
         mergedNews.sort(sortByNewest);
         setNews(mergedNews);
         localStorage.setItem("boss_admin_news", JSON.stringify(mergedNews));
+        window.dispatchEvent(new CustomEvent("boss_news_updated", { detail: mergedNews }));
       } else if (localNews.length > 0) {
         localNews.sort(sortByNewest);
         setNews(localNews);
-      } else if (dataN && dataN.success && Array.isArray(dataN.data)) {
-        const sortedNews = [...dataN.data].sort(sortByNewest);
-        setNews(sortedNews);
+      }
+
+      if (migratedToDbCount > 0) {
+        isAutoSyncingLocalRef.current = true;
+        showToast(`☁️ Đã tự động khôi phục & lưu ${migratedToDbCount} bài viết từ trình duyệt lên MongoDB!`);
+      } else if (backendBase && ((dataPr && dataPr.success) || (dataN && dataN.success))) {
+        isAutoSyncingLocalRef.current = true;
       }
       let loadedServices = [];
       if (dataS && dataS.success && Array.isArray(dataS.data)) {
@@ -1240,10 +1330,8 @@ export default function Admin() {
         : slugify(newsForm.title || "tin-tuc-boss");
 
       const tempId = editingNews ? (editingNews._id || editingNews.id) : `news-${Date.now()}`;
-      const payload = {
+      const apiPayload = {
         ...newsForm,
-        _id: tempId,
-        id: tempId,
         title: newsForm.title || "Bài viết tin tức BOSS Đà Nẵng",
         slug: generatedSlug,
         category: newsForm.category || "Tư vấn & Kinh nghiệm",
@@ -1253,40 +1341,44 @@ export default function Admin() {
         summary: shortSummary || "Cập nhật tin tức thị trường và cẩm nang lựa chọn cửa cuốn tại Đà Nẵng.",
         content: contentHtml
       };
+      delete apiPayload._id;
+      delete apiPayload.id;
+
+      const payload = {
+        ...apiPayload,
+        _id: tempId,
+        id: tempId
+      };
 
       let apiSavedItem = null;
+      let syncedToServer = false;
+      let apiErrorMsg = "";
       const backendBase = import.meta.env.VITE_API_URL || "";
       if (backendBase) {
         try {
-          if (editingNews) {
-            const editId = editingNews._id || editingNews.id;
-            const res = await fetch(`${backendBase}/api/news/${editId}`, {
-              method: "PUT",
+          const editId = editingNews ? String(editingNews._id || editingNews.id || "").trim() : "";
+          const canUpdateOnServer = Boolean(editingNews && isMongoObjectId(editId));
+          const res = await fetch(
+            canUpdateOnServer ? `${backendBase}/api/news/${editId}` : `${backendBase}/api/news`,
+            {
+              method: canUpdateOnServer ? "PUT" : "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(payload)
-            });
-            if (res.ok) {
-              const resJson = await res.json();
-              if (resJson && resJson.success && resJson.data) {
-                apiSavedItem = resJson.data;
-              }
+              body: JSON.stringify(apiPayload)
             }
+          );
+          const resJson = await res.json().catch(() => null);
+          if (res.ok && resJson && resJson.success && resJson.data) {
+            apiSavedItem = resJson.data;
+            syncedToServer = true;
           } else {
-            const res = await fetch(`${backendBase}/api/news`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(payload)
-            });
-            if (res.ok) {
-              const resJson = await res.json();
-              if (resJson && resJson.success && resJson.data) {
-                apiSavedItem = resJson.data;
-              }
-            }
+            apiErrorMsg = resJson?.message || `HTTP ${res.status}`;
           }
         } catch (apiErr) {
+          apiErrorMsg = apiErr.message || "Mất kết nối backend";
           console.warn("News API error, falling back to local save:", apiErr);
         }
+      } else {
+        syncedToServer = true;
       }
 
       const nowIso = new Date().toISOString();
@@ -1315,7 +1407,11 @@ export default function Admin() {
       window.dispatchEvent(new CustomEvent("boss_news_updated", { detail: updated }));
       setShowNewsForm(false);
       setEditingNews(null);
-      showToast(editingNews ? "✨ Đã cập nhật bài viết tin tức thành công!" : "🎉 Đã thêm và đăng bài viết tin tức thành công!");
+      if (syncedToServer) {
+        showToast(editingNews ? "✨ Đã cập nhật bài viết tin tức thành công!" : "🎉 Đã thêm và đăng bài viết tin tức thành công!");
+      } else {
+        showToast(`⚠️ Đã lưu tạm trên trình duyệt, chưa lưu lên MongoDB (${apiErrorMsg || "lỗi server"})`);
+      }
     } catch (err) {
       console.error("News Submit Error:", err);
       showToast("❌ Có lỗi xảy ra khi lưu bài viết tin tức.");
@@ -1325,15 +1421,17 @@ export default function Admin() {
   const handleDeleteNews = async (id) => {
     if (!window.confirm("Bạn có chắc muốn xóa bài viết tin tức này?")) return;
     try {
-      await fetch(`${import.meta.env.VITE_API_URL}/api/news/${id}`, { method: "DELETE" }).catch(() => null);
-      const updated = news.filter(n => n._id !== id && n.id !== id);
+      if (isMongoObjectId(String(id)) && import.meta.env.VITE_API_URL) {
+        await fetch(`${import.meta.env.VITE_API_URL}/api/news/${id}`, { method: "DELETE" }).catch(() => null);
+      }
+      const updated = news.filter((n) => String(n._id || n.id) !== String(id));
       setNews(updated);
       localStorage.setItem("boss_admin_news", JSON.stringify(updated));
       window.dispatchEvent(new CustomEvent("boss_news_updated", { detail: updated }));
       showToast("🗑️ Đã xóa bài viết tin tức thành công!");
     } catch (err) {
       console.error("Delete news error:", err);
-      const updated = news.filter(n => n._id !== id && n.id !== id);
+      const updated = news.filter((n) => String(n._id || n.id) !== String(id));
       setNews(updated);
       localStorage.setItem("boss_admin_news", JSON.stringify(updated));
       window.dispatchEvent(new CustomEvent("boss_news_updated", { detail: updated }));
