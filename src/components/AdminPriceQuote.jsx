@@ -2218,6 +2218,7 @@ export default function AdminPriceQuote({ showToast }) {
         <div className="table-scroll-hint"><span>⇄ Vuốt sang ngang để xem đầy đủ cột</span></div>
 
         {/* BẢNG DANH SÁCH BẢNG GIÁ THEO CHUẨN GIAO DIỆN ADMIN */}
+        <div className="admin-table-scroll-wrapper">
         <table className="admin-table">
           <thead>
             <tr>
@@ -2294,6 +2295,7 @@ export default function AdminPriceQuote({ showToast }) {
             )}
           </tbody>
         </table>
+        </div>
       </div>
     );
   }

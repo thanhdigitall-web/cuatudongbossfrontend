@@ -2461,8 +2461,11 @@ textarea {
   padding: 2px 7px;
   border-radius: 20px;
   position: absolute;
-  top: 36px;
-  left: 35px;
+  /* Đặt cạnh icon nhà (cùng hàng, căn giữa theo chiều dọc), không đè lên tiêu đề */
+  top: 23px;
+  left: 56px;
+  line-height: 1.4;
+  letter-spacing: 0.3px;
   box-shadow: 0 3px 8px rgba(227, 6, 19, 0.35);
   animation: badgePulse 2s infinite ease-in-out;
 }
@@ -2483,13 +2486,19 @@ textarea {
 
 .new-product-content h3 {
   font-family: 'Be Vietnam Pro', 'Montserrat', sans-serif;
-  font-size: 14px;
-  font-weight: 900;
+  font-size: 12.5px;
+  font-weight: 800;
   color: #004d32;
-  line-height: 1.2;
+  line-height: 1.3;
   margin-bottom: 4px;
   margin-top: 2px;
   transition: color 0.3s ease;
+  /* Tên dài tối đa 2 dòng rồi ba chấm, chừa chỗ cho mô tả */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  flex-shrink: 0;
 }
 
 .new-product-card:hover .new-product-content h3 {
@@ -2514,13 +2523,20 @@ textarea {
   font-size: 10.5px;
   margin-bottom: 8px;
   line-height: 1.4;
-  flex-grow: 1;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-height: calc(1.4em * 2);
 }
 
 .btn-explore {
   background: #f5b914;
   color: #004d32;
   border: none;
+  white-space: nowrap;
+  flex-shrink: 0;
   padding: 6px 14px;
   border-radius: 30px;
   font-size: 9.5px;
@@ -2530,6 +2546,7 @@ textarea {
   gap: 6px;
   cursor: pointer;
   align-self: flex-start;
+  margin-top: auto;
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   box-shadow: 0 4px 12px rgba(245, 185, 20, 0.25);
 }
@@ -3299,21 +3316,42 @@ textarea {
 
 @media (max-width: 768px) {
   .why-section {
-    padding: 40px 0;
+    padding: 36px 0;
   }
 
   .why-header-centered {
-    margin-bottom: 24px;
+    margin-bottom: 20px;
+  }
+
+  .why-subtitle {
+    font-size: 10.5px !important;
+    letter-spacing: 1.4px;
+    margin-bottom: 6px;
+  }
+
+  .why-main-title {
+    font-size: 18.5px !important;
+    line-height: 1.32 !important;
+    font-weight: 850 !important;
+    margin-bottom: 6px !important;
+  }
+
+  .why-header-desc {
+    font-size: 12px !important;
+    line-height: 1.5 !important;
+    text-align: center !important;
+    color: #5b6e61 !important;
+    margin: 0 auto;
   }
 
   .why-grid {
     grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
+    gap: 10px;
     max-width: 100%;
   }
 
   .why-grid-item {
-    padding: 14px 12px;
+    padding: 14px 10px;
     border-radius: 14px;
     gap: 8px;
     align-items: center;
@@ -3327,22 +3365,27 @@ textarea {
   }
 
   .why-grid-icon {
-    width: 42px;
-    height: 42px;
+    width: 40px;
+    height: 40px;
     border-radius: 50%;
     margin-bottom: 2px;
   }
 
   .why-grid-content h3 {
-    font-size: 12.5px;
-    font-weight: 800;
-    margin-bottom: 4px;
+    font-size: 12.5px !important;
+    font-weight: 750 !important;
+    line-height: 1.3 !important;
+    text-align: center !important;
+    margin-bottom: 5px;
+    color: #043c23;
   }
 
   .why-grid-content p {
-    font-size: 10.5px;
-    line-height: 1.45;
-    color: #6b8070;
+    font-size: 11px !important;
+    line-height: 1.45 !important;
+    text-align: center !important;
+    color: #5e7365 !important;
+    margin: 0;
   }
 }
 
@@ -5518,17 +5561,40 @@ footer {
     margin-bottom: 5px;
   }
 
+  /* Lưới 2 hàng full chiều ngang trên điện thoại (3 nút hàng trên, 2 nút hàng dưới đều 2 mép) */
   .product-category-tabs {
-    gap: 6px;
-    margin-bottom: 18px;
-    justify-content: center;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+    width: 100%;
+    padding: 0;
+    margin-bottom: 16px;
+    overflow: visible;
   }
 
   .category-tab-btn {
-    padding: 6px 13px;
-    font-size: 11.5px;
-    letter-spacing: 0.3px;
+    grid-column: span 2;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    white-space: nowrap;
+    padding: 8px 4px;
+    font-size: 10.5px;
+    letter-spacing: 0.1px;
     font-weight: 700;
+    border-radius: 10px;
+  }
+
+  .category-tab-btn:nth-child(4),
+  .category-tab-btn:nth-child(5) {
+    grid-column: span 3;
+  }
+
+  .category-tab-btn.active {
+    transform: none;
+    box-shadow: 0 4px 12px rgba(0, 77, 50, 0.22);
   }
 
   .new-product-grid {
@@ -5749,6 +5815,52 @@ footer {
     gap: 5px;
   }
 
+  /* Tối ưu cỡ chữ & căn giữa khung Tư vấn & Báo giá trên điện thoại */
+  .newsletter-box.consult-sidebar-box {
+    padding: 24px 18px;
+    border-radius: 16px;
+  }
+
+  .consult-sidebar-icon {
+    width: 48px;
+    height: 48px;
+    margin-bottom: 12px;
+  }
+
+  .consult-sidebar-icon svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .consult-sidebar-box h3 {
+    font-size: 14.5px !important;
+    font-weight: 800 !important;
+    line-height: 1.35 !important;
+    margin-bottom: 8px;
+    letter-spacing: -0.15px !important;
+  }
+
+  .consult-sidebar-box p {
+    font-size: 12px !important;
+    line-height: 1.5 !important;
+    text-align: center !important;
+    color: rgba(255, 255, 255, 0.85) !important;
+    margin-bottom: 18px;
+    max-width: 280px;
+  }
+
+  .btn-consult-sidebar {
+    padding: 11px 18px;
+    font-size: 11.5px !important;
+    font-weight: 800 !important;
+    margin-bottom: 18px;
+  }
+
+  .consult-sidebar-box .follow-us span {
+    font-size: 11px;
+    margin-bottom: 8px;
+  }
+
   @keyframes newsMarqueeRightToLeft {
     0% {
       transform: translate3d(0, 0, 0);
@@ -5779,47 +5891,61 @@ footer {
 
   .footer-grid {
     grid-template-columns: 1fr 1fr;
-    gap: 24px 14px;
-    padding-top: 36px;
-    padding-bottom: 22px;
+    gap: 16px 14px;
+    padding-top: 24px;
+    padding-bottom: 14px;
   }
 
+  /* Logo + mạng xã hội cùng 1 hàng, mô tả & huy hiệu bên dưới cho gọn */
   .footer-brand {
     grid-column: 1 / -1;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    padding-bottom: 18px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-areas:
+      "logo socials"
+      "text text"
+      "pills pills";
+    align-items: center;
+    column-gap: 12px;
+    padding-bottom: 14px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   }
 
   .footer-logo {
+    grid-area: logo;
     display: inline-block;
-    margin-bottom: 12px;
+    margin-bottom: 0;
   }
 
   .footer-logo img {
-    height: 40px !important;
+    height: 34px !important;
     width: auto;
   }
 
   .footer-text {
-    font-size: 12.5px;
-    line-height: 1.6;
-    color: #b9cdc0;
-    margin-bottom: 16px;
+    grid-area: text;
+    font-size: 12px !important;
+    line-height: 1.5 !important;
+    color: #b9cdc0 !important;
+    margin: 10px 0 10px !important;
     max-width: 100%;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
 
   .socials {
+    grid-area: socials;
     display: flex;
-    gap: 12px;
-    margin-bottom: 18px;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-bottom: 0;
   }
 
   .social {
-    width: 36px;
-    height: 36px;
+    width: 32px;
+    height: 32px;
     background: rgba(245, 189, 32, 0.12);
     color: #f5bd20;
     border: 1px solid rgba(245, 189, 32, 0.35);
@@ -5837,34 +5963,40 @@ footer {
   }
 
   .footer-trust-pills {
+    grid-area: pills;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
+    gap: 6px;
     width: 100%;
-    margin-top: 2px;
+    margin-top: 0;
   }
 
   .footer-trust-pill {
     background: rgba(255, 255, 255, 0.03);
     border: 1px solid rgba(245, 189, 32, 0.2);
-    border-radius: 10px;
-    padding: 8px 6px;
+    border-radius: 8px;
+    padding: 6px 4px;
     text-align: center;
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     align-items: center;
+    justify-content: center;
     gap: 4px;
   }
 
   .footer-trust-pill svg {
     color: #f5bd20;
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
   }
 
   .footer-trust-pill span {
-    font-size: 10.5px;
+    font-size: 9.5px;
     font-weight: 700;
     color: #e5f0ea;
-    line-height: 1.25;
+    line-height: 1.2;
+    white-space: nowrap;
   }
 
   .footer-links-col {
@@ -5876,13 +6008,13 @@ footer {
   }
 
   .footer-column h4 {
-    font-size: 13px !important;
+    font-size: 12px !important;
     font-weight: 850 !important;
     color: #f5bd20 !important;
     letter-spacing: 0.4px !important;
-    margin-bottom: 12px !important;
+    margin-bottom: 8px !important;
     position: relative;
-    padding-bottom: 6px;
+    padding-bottom: 5px;
   }
 
   .footer-column h4::after {
@@ -5897,10 +6029,10 @@ footer {
   }
 
   .footer-column a {
-    font-size: 12px !important;
+    font-size: 11.5px !important;
     color: #d1ded6 !important;
-    margin-bottom: 9px !important;
-    line-height: 1.4 !important;
+    margin-bottom: 5px !important;
+    line-height: 1.35 !important;
     display: flex;
     align-items: center;
     gap: 5px;
@@ -5923,28 +6055,28 @@ footer {
 
   .footer-contact-col {
     grid-column: 1 / -1;
-    margin-top: 4px;
-    padding-top: 18px;
+    margin-top: 0;
+    padding-top: 14px;
     border-top: 1px solid rgba(255, 255, 255, 0.08);
   }
 
   .footer-contact-col h4 {
-    font-size: 13px !important;
+    font-size: 12px !important;
     font-weight: 850 !important;
     color: #f5bd20 !important;
     letter-spacing: 0.4px !important;
-    margin-bottom: 14px !important;
+    margin-bottom: 10px !important;
   }
 
   .contact-item {
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid rgba(255, 255, 255, 0.07);
-    border-radius: 12px;
-    padding: 11px 13px;
-    margin-bottom: 10px;
+    border-radius: 10px;
+    padding: 7px 10px;
+    margin-bottom: 6px;
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     font-size: 12px !important;
     line-height: 1.45;
     color: #d1ded6;
@@ -5958,9 +6090,9 @@ footer {
   }
 
   .contact-icon-box {
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
     background: rgba(245, 189, 32, 0.12);
     border: 1px solid rgba(245, 189, 32, 0.3);
     display: flex;
@@ -5976,19 +6108,21 @@ footer {
 
   .contact-item-info strong {
     display: block;
-    font-size: 10.5px;
+    font-size: 9.5px;
     color: #f5bd20;
     font-weight: 750;
     text-transform: uppercase;
     letter-spacing: 0.3px;
-    margin-bottom: 2px;
+    margin-bottom: 1px;
+    line-height: 1.3;
   }
 
   .contact-item-info span,
   .contact-item-info a {
     color: #ffffff;
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 600;
+    line-height: 1.35;
   }
 
   .contact-highlight {
@@ -5998,7 +6132,7 @@ footer {
 
   .copyright {
     border-top: 1px solid rgba(255, 255, 255, 0.08);
-    padding: 16px 0 96px 0;
+    padding: 12px 0 88px 0;
     /* Ensures bottom floating dock never overlaps footer text */
     background: rgba(0, 0, 0, 0.22);
   }
@@ -6910,6 +7044,132 @@ footer {
     line-height: 1.6 !important;
     text-align: left !important;
     color: #334155;
+  }
+
+  /* Mọi bảng trong bài viết (cả ngoài web & trong Admin) đều vuốt ngang mượt trên điện thoại */
+  .article-body table,
+  .rich-text-content table,
+  .project-article-rendered-content table,
+  .service-article-rendered-content table,
+  .news-article-rendered-content table,
+  .news-detail-content table,
+  .article-content-editable table,
+  .preview-article-canvas table,
+  .rich-article-content-editable table {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-x pan-y !important;
+    table-layout: auto !important;
+    border-collapse: collapse !important;
+    scrollbar-width: thin;
+    scrollbar-color: #94a3b8 #f1f5f9;
+  }
+
+  .article-body table thead,
+  .article-body table tbody,
+  .article-body table tfoot,
+  .article-body table tr,
+  .rich-text-content table thead,
+  .rich-text-content table tbody,
+  .rich-text-content table tfoot,
+  .rich-text-content table tr,
+  .project-article-rendered-content table thead,
+  .project-article-rendered-content table tbody,
+  .project-article-rendered-content table tfoot,
+  .project-article-rendered-content table tr,
+  .service-article-rendered-content table thead,
+  .service-article-rendered-content table tbody,
+  .service-article-rendered-content table tfoot,
+  .service-article-rendered-content table tr,
+  .news-article-rendered-content table thead,
+  .news-article-rendered-content table tbody,
+  .news-article-rendered-content table tfoot,
+  .news-article-rendered-content table tr,
+  .news-detail-content table thead,
+  .news-detail-content table tbody,
+  .news-detail-content table tfoot,
+  .news-detail-content table tr,
+  .article-content-editable table thead,
+  .article-content-editable table tbody,
+  .article-content-editable table tfoot,
+  .article-content-editable table tr,
+  .preview-article-canvas table thead,
+  .preview-article-canvas table tbody,
+  .preview-article-canvas table tfoot,
+  .preview-article-canvas table tr,
+  .rich-article-content-editable table thead,
+  .rich-article-content-editable table tbody,
+  .rich-article-content-editable table tfoot,
+  .rich-article-content-editable table tr {
+    max-width: none !important;
+  }
+
+  .article-body table th,
+  .article-body table td,
+  .rich-text-content table th,
+  .rich-text-content table td,
+  .project-article-rendered-content table th,
+  .project-article-rendered-content table td,
+  .service-article-rendered-content table th,
+  .service-article-rendered-content table td,
+  .news-article-rendered-content table th,
+  .news-article-rendered-content table td,
+  .news-detail-content table th,
+  .news-detail-content table td,
+  .article-content-editable table th,
+  .article-content-editable table td,
+  .preview-article-canvas table th,
+  .preview-article-canvas table td,
+  .rich-article-content-editable table th,
+  .rich-article-content-editable table td {
+    min-width: 110px !important;
+    max-width: 360px !important;
+    padding: 6px 8px !important;
+    font-size: 12px !important;
+    line-height: 1.4 !important;
+    white-space: normal !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
+    vertical-align: top !important;
+  }
+
+  .article-body table td p,
+  .article-body table td li,
+  .article-body table td span,
+  .project-article-rendered-content table td p,
+  .project-article-rendered-content table td li,
+  .project-article-rendered-content table td span,
+  .service-article-rendered-content table td p,
+  .service-article-rendered-content table td li,
+  .service-article-rendered-content table td span,
+  .news-detail-content table td p,
+  .news-detail-content table td li,
+  .news-detail-content table td span,
+  .article-content-editable table td p,
+  .article-content-editable table td li,
+  .article-content-editable table td span,
+  .preview-article-canvas table td p,
+  .preview-article-canvas table td li,
+  .preview-article-canvas table td span,
+  .rich-article-content-editable table td p,
+  .rich-article-content-editable table td li,
+  .rich-article-content-editable table td span {
+    font-size: 12px !important;
+    line-height: 1.4 !important;
+    margin-bottom: 3px !important;
+  }
+
+  .project-article-rendered-content td ul,
+  .service-article-rendered-content td ul,
+  .news-detail-content td ul,
+  .article-content-editable td ul,
+  .preview-article-canvas td ul,
+  .rich-article-content-editable td ul {
+    padding-left: 14px !important;
+    margin: 0 !important;
   }
 }
 

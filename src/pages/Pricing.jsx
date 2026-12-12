@@ -53,7 +53,6 @@ export default function Pricing() {
   }, [urlQuery]);
 
   useEffect(() => {
-    document.title = "Bảng giá cửa cuốn, cửa kéo Đà Nẵng chính hãng 2026 | BossDoor";
     window.scrollTo(0, 0);
   }, []);
 

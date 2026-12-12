@@ -979,7 +979,7 @@ export default function AdminServiceArticleEditor({
             <label className="field-label-prominent">
               Hình ảnh đại diện dịch vụ (Hiển thị ngoài trang chủ & trang dịch vụ) *
             </label>
-            <div style={{ display: "flex", gap: "10px", alignItems: "center", marginBottom: "8px" }}>
+            <div className="service-img-upload-row" style={{ display: "flex", gap: "10px", alignItems: "center", marginBottom: "8px" }}>
               <input
                 type="text"
                 value={serviceForm.img}
@@ -1019,6 +1019,7 @@ export default function AdminServiceArticleEditor({
 
             {serviceForm.img && (
               <div
+                className="service-img-preview-box"
                 style={{
                   marginTop: "6px",
                   display: "flex",
@@ -1067,28 +1068,6 @@ export default function AdminServiceArticleEditor({
 
         {/* ================= PHẦN 2: SOẠN THẢO BÀI VIẾT DỊCH VỤ CHI TIẾT ================= */}
         <div className="editor-article-section">
-          <div className="article-section-header">
-            <div className="header-left">
-              <h4 className="article-section-title">
-                <FileText size={18} color="#10b981" />
-                <span>Nội Dung Bài Viết Dịch Vụ Chi Tiết (Chữ xen kẽ Hình ảnh & Bảng)</span>
-              </h4>
-              <p className="article-section-desc">
-                Soạn bài viết giới thiệu dịch vụ trực quan: gõ chữ, chèn hình ảnh minh họa kèm chú thích, chèn bảng quy trình & cam kết, gắn link liên kết.
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={handleLoadSample}
-              className="btn-load-sample"
-              title="Bấm để tự động điền bài viết mẫu chuẩn về dịch vụ sửa cửa cuốn"
-            >
-              <Sparkles size={16} />
-              <span>Nạp bài viết mẫu dịch vụ chuẩn</span>
-            </button>
-          </div>
-
           {/* THANH CÔNG CỤ SOẠN THẢO CỐ ĐỊNH KHI CUỘN (STICKY TOOLBAR) */}
           <div className="service-toolbar-sticky-wrap">
           <div className="article-toolbar">
@@ -1869,6 +1848,7 @@ export default function AdminServiceArticleEditor({
 
         {/* NÚT THAO TÁC SUBMIT HOẶC HỦY FORM */}
         <div
+          className="service-editor-footer-actions"
           style={{
             display: "flex",
             justifyContent: "flex-end",
@@ -1882,6 +1862,7 @@ export default function AdminServiceArticleEditor({
           {onCancel && (
             <button
               type="button"
+              className="service-editor-btn-cancel"
               onClick={onCancel}
               style={{
                 padding: "10px 20px",
@@ -1901,6 +1882,7 @@ export default function AdminServiceArticleEditor({
 
           <button
             type="submit"
+            className="service-editor-btn-submit"
             style={{
               display: "inline-flex",
               alignItems: "center",

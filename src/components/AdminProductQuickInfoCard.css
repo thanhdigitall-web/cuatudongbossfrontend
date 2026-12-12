@@ -544,6 +544,42 @@
 }
 
 @media (max-width: 768px) {
+  .quick-info-standalone-header {
+    padding: 10px 12px !important;
+    gap: 8px !important;
+    align-items: flex-start !important;
+  }
+
+  .quick-info-standalone-title-group {
+    flex: 1;
+    min-width: 0;
+    gap: 6px !important;
+    flex-wrap: wrap;
+  }
+
+  .quick-info-main-title {
+    font-size: 12px !important;
+    line-height: 1.3 !important;
+    letter-spacing: 0.2px !important;
+  }
+
+  .quick-info-badge-code {
+    font-size: 10.5px !important;
+    padding: 2px 7px !important;
+  }
+
+  .btn-toggle-standalone-info {
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+    padding: 5px 9px !important;
+    font-size: 11px !important;
+    gap: 4px !important;
+    background: rgba(255, 255, 255, 0.1) !important;
+    color: #e2e8f0 !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    border-radius: 6px !important;
+  }
+
   .image-input-upload-row {
     flex-direction: column;
     align-items: stretch;
@@ -557,6 +593,8 @@
   .btn-upload-device {
     justify-content: center;
     width: 100%;
+    font-size: 12px !important;
+    padding: 8px 12px !important;
     box-sizing: border-box;
   }
 
@@ -566,12 +604,33 @@
   }
 
   .quick-info-standalone-form {
-    padding: 16px 14px;
+    padding: 12px !important;
+  }
+
+  .quick-info-form-group {
+    margin-bottom: 10px !important;
+  }
+
+  .quick-info-form-group label {
+    font-size: 11.5px !important;
+    margin-bottom: 4px !important;
+  }
+
+  .quick-info-form-group input,
+  .quick-info-form-group select,
+  .quick-info-form-group textarea {
+    font-size: 12.5px !important;
+    padding: 8px 10px !important;
+    border-radius: 7px !important;
+  }
+
+  .quick-info-label-hint {
+    font-size: 11px !important;
   }
 
   .quick-info-form-grid-3 {
     grid-template-columns: 1fr;
-    gap: 12px;
+    gap: 10px;
   }
 
   .quick-info-standalone-footer {
@@ -582,5 +641,7 @@
   .quick-info-standalone-footer button {
     width: 100%;
     justify-content: center;
+    font-size: 12.5px !important;
+    padding: 9px 12px !important;
   }
 }

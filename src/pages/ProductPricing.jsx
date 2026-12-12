@@ -911,11 +911,9 @@ export default function ProductPricing() {
     };
   }, [id, effectiveId, isDirectGermanDoorUrl, allProducts]);
 
-  // Dynamic SEO meta updates
+  // Dynamic SEO meta description update (giữ nguyên document.title)
   useEffect(() => {
     if (product) {
-      const pageTitle = productArticle?.seo?.title || `Bảng Giá ${product.title} - Báo Giá Trọn Gói 2026 | Boss Đà Nẵng`;
-      document.title = pageTitle;
       let metaDesc = document.querySelector('meta[name="description"]');
       if (!metaDesc) {
         metaDesc = document.createElement("meta");

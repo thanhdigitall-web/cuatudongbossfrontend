@@ -1104,18 +1104,131 @@ a.project-article-link:hover {
     padding: 16px 14px;
   }
   .service-toolbar-sticky-wrap {
-    top: 64px;
+    top: 60px;
   }
   .article-toolbar {
     flex-direction: column;
     align-items: stretch;
+    padding: 8px !important;
+    gap: 6px !important;
   }
   .toolbar-group {
+    justify-content: flex-start;
+    gap: 5px !important;
+    flex-wrap: wrap;
+  }
+  .tool-btn {
+    padding: 5px 8px !important;
+    font-size: 11px !important;
+    line-height: 1.25 !important;
+    gap: 4px !important;
+    border-radius: 7px !important;
+  }
+  .tool-btn svg {
+    width: 12.5px !important;
+    height: 12.5px !important;
+    flex-shrink: 0;
+  }
+  .view-mode-tabs {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px !important;
+    width: 100%;
+    padding-top: 4px;
+    border-top: 1px solid rgba(148, 163, 184, 0.14);
+  }
+  .tab-mode-btn {
+    display: inline-flex;
+    align-items: center;
     justify-content: center;
+    gap: 4px;
+    padding: 6px 6px !important;
+    font-size: 11px !important;
+    line-height: 1.2 !important;
+    font-weight: 600;
+    border-radius: 7px;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    background: rgba(30, 41, 59, 0.9);
+    color: #cbd5e1;
+    white-space: nowrap;
+  }
+  .tab-mode-btn svg {
+    width: 12px !important;
+    height: 12px !important;
+    flex-shrink: 0;
+  }
+  .tab-mode-btn.active {
+    background: #10b981;
+    border-color: #10b981;
+    color: #ffffff;
+    font-weight: 700;
   }
   .btn-load-sample {
     width: 100%;
     justify-content: center;
+    padding: 8px 12px !important;
+    font-size: 12px !important;
+    line-height: 1.3 !important;
+  }
+  .btn-load-sample svg {
+    width: 14px !important;
+    height: 14px !important;
+    flex-shrink: 0;
+  }
+  /* Ẩn dòng mẹo & nút xóa trắng bài viết trên điện thoại */
+  .article-editor-footer-hint {
+    display: none !important;
+  }
+  /* Cho phép vuốt ngang mọi bảng trong khung soạn thảo / xem trước trên điện thoại */
+  .article-content-editable table,
+  .article-wysiwyg-wrapper table,
+  .preview-article-canvas table {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-x pan-y !important;
+    border-collapse: collapse !important;
+    table-layout: auto !important;
+    padding-bottom: 6px;
+  }
+  .article-content-editable table::-webkit-scrollbar,
+  .article-wysiwyg-wrapper table::-webkit-scrollbar,
+  .preview-article-canvas table::-webkit-scrollbar {
+    height: 6px;
+  }
+  .article-content-editable table::-webkit-scrollbar-thumb,
+  .article-wysiwyg-wrapper table::-webkit-scrollbar-thumb,
+  .preview-article-canvas table::-webkit-scrollbar-thumb {
+    background: #94a3b8;
+    border-radius: 999px;
+  }
+  .article-content-editable table thead,
+  .article-content-editable table tbody,
+  .article-content-editable table tfoot,
+  .article-content-editable table tr,
+  .article-wysiwyg-wrapper table thead,
+  .article-wysiwyg-wrapper table tbody,
+  .article-wysiwyg-wrapper table tfoot,
+  .article-wysiwyg-wrapper table tr,
+  .preview-article-canvas table thead,
+  .preview-article-canvas table tbody,
+  .preview-article-canvas table tfoot,
+  .preview-article-canvas table tr {
+    max-width: none !important;
+  }
+  .article-content-editable table th,
+  .article-content-editable table td,
+  .article-wysiwyg-wrapper table th,
+  .article-wysiwyg-wrapper table td,
+  .preview-article-canvas table th,
+  .preview-article-canvas table td {
+    min-width: 130px !important;
+    max-width: 260px !important;
+    white-space: normal !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
   }
 }
 

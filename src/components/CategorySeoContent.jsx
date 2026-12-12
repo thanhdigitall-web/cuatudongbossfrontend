@@ -41,11 +41,8 @@ export default function CategorySeoContent({ activeCategory = "all" }) {
     }
   }, [activeCategory]);
 
-  // Update document.title & meta description dynamically from data
+  // Update meta description & canonical dynamically from data (giữ nguyên document.title)
   useEffect(() => {
-    if (data?.metaTitle) {
-      document.title = data.metaTitle;
-    }
     if (data?.metaDescription) {
       let metaDesc = document.querySelector('meta[name="description"]');
       if (!metaDesc) {

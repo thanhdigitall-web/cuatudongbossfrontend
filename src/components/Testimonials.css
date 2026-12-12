@@ -865,13 +865,18 @@
 
 @media (max-width: 768px) {
   .testimonials-section {
-    padding: 38px 0 42px;
+    padding: 32px 0 36px;
+  }
+
+  .testimonials-container {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
   }
 
   .testimonials-heading {
     max-width: 100%;
-    margin-bottom: 22px;
-    padding: 0 16px;
+    margin-bottom: 18px;
+    padding: 0 6px;
   }
 
   .testimonials-eyebrow {
@@ -904,9 +909,9 @@
   .testimonials-layout {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 12px;
     max-width: 100%;
-    padding: 0 16px;
+    padding: 0;
   }
 
   .testimonials-intro {
@@ -962,19 +967,19 @@
   }
 
   .feature-card {
-    padding: 20px 16px;
-    border-radius: 18px;
+    padding: 15px 14px;
+    border-radius: 16px;
     border: 1px solid #e3ede6;
     box-shadow: 0 10px 30px rgba(7, 82, 47, 0.06);
   }
 
   .feature-card-top {
-    margin-bottom: 10px;
+    margin-bottom: 6px;
   }
 
   .quote-mark svg {
-    width: 24px;
-    height: 24px;
+    width: 20px;
+    height: 20px;
   }
 
   .verified-label {
@@ -983,54 +988,59 @@
   }
 
   .feature-stars {
-    margin-bottom: 12px;
+    margin-bottom: 8px;
   }
 
   .feature-review-text {
     min-height: auto;
-    font-size: 13.5px;
-    line-height: 1.65;
-    color: #2d3f35;
+    font-size: 12.5px !important;
+    line-height: 1.5 !important;
+    color: #2d3f35 !important;
     font-style: italic;
-    margin: 0 0 18px;
+    margin: 0 0 12px !important;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .feature-reviewer {
-    padding-top: 14px;
+    padding-top: 10px;
     gap: 10px;
   }
 
   .feature-avatar {
-    width: 40px;
-    height: 40px;
-    border-radius: 12px;
-    font-size: 16px;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    font-size: 14px;
   }
 
   .feature-reviewer-info strong {
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 800;
     color: #123e28;
   }
 
   .feature-reviewer-info span {
-    font-size: 11px;
+    font-size: 10.5px;
     color: #63806d;
   }
 
   .reviewer-arrow {
-    width: 32px;
-    height: 32px;
+    width: 28px;
+    height: 28px;
   }
 
   .reviewer-arrow svg {
-    width: 16px;
-    height: 16px;
+    width: 15px;
+    height: 15px;
   }
 
   .feature-card-footer {
-    margin-top: 16px;
-    padding-top: 14px;
+    margin-top: 10px;
+    padding-top: 10px;
   }
 
   .feature-card-footer>span {
@@ -1038,16 +1048,16 @@
   }
 
   .feature-card-footer>span strong {
-    font-size: 13px;
+    font-size: 12.5px;
   }
 
   .feature-controls button {
-    width: 34px;
-    height: 34px;
+    width: 30px;
+    height: 30px;
   }
 
   .testimonials-list-section {
-    margin: 28px 16px 0;
+    margin: 22px 0 0;
   }
 
   .list-heading {
@@ -1078,9 +1088,9 @@
     scroll-snap-type: x mandatory;
     gap: 8px;
     padding: 4px 2px 12px;
-    margin: 0 -16px;
-    padding-left: 16px;
-    padding-right: 16px;
+    margin: 0 -10px;
+    padding-left: 10px;
+    padding-right: 10px;
     -webkit-overflow-scrolling: touch;
   }
 

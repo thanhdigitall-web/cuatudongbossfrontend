@@ -2727,12 +2727,38 @@
 
   .aeon-poster-values-bar {
     grid-template-columns: 1fr;
-    gap: 12px;
-    padding: 10px 4px;
+    gap: 10px;
+    padding: 8px 4px;
   }
 
   .aeon-poster-value-item {
     padding: 4px 6px;
+    gap: 11px;
+  }
+
+  .aeon-poster-value-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .aeon-poster-value-icon svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .aeon-poster-value-text h4 {
+    font-size: 12.5px !important;
+    font-weight: 800 !important;
+    line-height: 1.3 !important;
+    letter-spacing: 0.35px;
+    margin: 0 0 2px 0 !important;
+  }
+
+  .aeon-poster-value-text p {
+    font-size: 11.5px !important;
+    line-height: 1.45 !important;
+    color: #57534e !important;
+    margin: 0 !important;
   }
 
   .aeon-poster-value-item::after {

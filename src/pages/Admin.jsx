@@ -2853,7 +2853,7 @@ export default function Admin() {
 
               {/* KHUNG BIỂU MẪU THÊM / SỬA CÔNG TRÌNH NẰM TRỰC TIẾP TRÊN TRANG (INLINE FORM KHÔNG BỊ MODAL CHE NỀN) */}
               {showProjectForm && (
-                <div className="admin-inline-form-card" ref={projectFormRef}>
+                <div className="admin-inline-form-card service-inline-form-card news-inline-form-card" ref={projectFormRef}>
                   <div className="inline-form-header">
                     <div className="inline-form-title">
                       <h3>
@@ -3022,7 +3022,7 @@ export default function Admin() {
 
               {/* KHUNG BIỂU MẪU THÊM / SỬA TIN TỨC NẰM TRỰC TIẾP TRÊN TRANG (INLINE FORM KHÔNG BỊ MODAL CHE NỀN) */}
               {showNewsForm && (
-                <div className="admin-inline-form-card" ref={newsFormRef}>
+                <div className="admin-inline-form-card service-inline-form-card news-inline-form-card" ref={newsFormRef}>
                   <div className="inline-form-header">
                     <div className="inline-form-title">
                       <h3>
@@ -3074,10 +3074,8 @@ export default function Admin() {
                     <tr>
                       <th>Hình ảnh</th>
                       <th>Tiêu đề bài viết</th>
-                      <th>Chuyên mục</th>
                       <th>Ngày đăng</th>
-                      <th>Tác giả</th>
-                      <th>Tóm tắt ngắn</th>
+                      <th>Mô tả</th>
                       <th>Thao tác</th>
                     </tr>
                   </thead>
@@ -3090,20 +3088,13 @@ export default function Admin() {
                           </td>
                           <td style={{ fontWeight: 600 }}>
                             <div>{n.title}</div>
-                            <div style={{ fontSize: "0.78rem", color: "#38bdf8", marginTop: 4 }}>
-                              <Link to={`/tin-tuc/${n.slug || slugify(n.title)}`} target="_blank" style={{ color: "#38bdf8", textDecoration: "none" }}>
-                                🔗 /tin-tuc/{n.slug || slugify(n.title)}
-                              </Link>
-                            </div>
-                          </td>
-                          <td>
-                            <span className="admin-badge-category" style={{ background: "rgba(16, 185, 129, 0.15)", color: "#10b981", border: "1px solid rgba(16, 185, 129, 0.3)" }}>
-                              {n.category || "Tư vấn"}
-                            </span>
                           </td>
                           <td>{n.date}</td>
-                          <td><span className="admin-badge-category">{n.author || "BOSS"}</span></td>
-                          <td style={{ maxWidth: 260, fontSize: "0.85rem", color: "#94a3b8" }}>{n.summary}</td>
+                          <td style={{ maxWidth: 260, fontSize: "0.85rem", color: "#94a3b8" }}>
+                            <div className="admin-service-desc-text" title={n.summary || ""}>
+                              {n.summary}
+                            </div>
+                          </td>
                           <td>
                             <button
                               className="btn-action-icon edit"
@@ -3124,7 +3115,7 @@ export default function Admin() {
                       ))
                     ) : (
                       <tr>
-                        <td colSpan="7" style={{ textAlign: "center", padding: "2rem" }}>
+                        <td colSpan="5" style={{ textAlign: "center", padding: "2rem" }}>
                           Chưa có bài viết tin tức nào.
                         </td>
                       </tr>
@@ -3194,7 +3185,7 @@ export default function Admin() {
 
               {/* KHUNG BIỂU MẪU THÊM / SỬA DỊCH VỤ NẰM TRỰC TIẾP TRÊN TRANG (INLINE FORM KHÔNG BỊ MODAL CHE NỀN) */}
               {showServiceForm && (
-                <div className="admin-inline-form-card" ref={serviceFormRef}>
+                <div className="admin-inline-form-card service-inline-form-card" ref={serviceFormRef}>
                   <div className="inline-form-header">
                     <div className="inline-form-title">
                       <h3>
@@ -3247,7 +3238,6 @@ export default function Admin() {
                       <th>Hình ảnh</th>
                       <th>Tiêu đề dịch vụ</th>
                       <th>Ngày đăng</th>
-                      <th>Thứ tự</th>
                       <th>Mô tả tóm tắt</th>
                       <th>Thao tác</th>
                     </tr>
@@ -3265,22 +3255,12 @@ export default function Admin() {
                           </td>
                           <td style={{ fontWeight: 600 }}>
                             <div style={{ color: "#f8fafc" }}>{s.title}</div>
-                            <div style={{ fontSize: "0.78rem", color: "#38bdf8", marginTop: 4, display: "flex", alignItems: "center", gap: 8 }}>
-                              <span>📞 Hotline: {s.phone || "0904.678.323"}</span>
-                              <span>•</span>
-                              <Link to={`/dich-vu/${getServiceSlug(s)}`} target="_blank" style={{ color: "#38bdf8", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 3 }}>
-                                <ExternalLink size={12} /> Xem trên web
-                              </Link>
-                            </div>
                           </td>
                           <td>{s.date}</td>
-                          <td>
-                            <span className="admin-badge-category" style={{ background: "rgba(212,175,55,0.15)", color: "#d4af37", fontWeight: 700 }}>
-                              #{s.order ?? (idx + 1)}
-                            </span>
-                          </td>
                           <td style={{ maxWidth: 280, fontSize: "0.85rem", color: "#94a3b8" }}>
-                            {s.desc}
+                            <div className="admin-service-desc-text" title={s.desc || ""}>
+                              {s.desc}
+                            </div>
                           </td>
                           <td>
                             <button
@@ -3302,7 +3282,7 @@ export default function Admin() {
                       ))
                     ) : (
                       <tr>
-                        <td colSpan="6" style={{ textAlign: "center", padding: "3rem 1.5rem" }}>
+                        <td colSpan="5" style={{ textAlign: "center", padding: "3rem 1.5rem" }}>
                           <div style={{ maxWidth: 500, margin: "0 auto", color: "#94a3b8" }}>
                             <Wrench size={40} style={{ color: "#d4af37", margin: "0 auto 12px", display: "block" }} />
                             <h3 style={{ color: "#f8fafc", fontSize: "1.1rem", marginBottom: 8, fontWeight: 700 }}>

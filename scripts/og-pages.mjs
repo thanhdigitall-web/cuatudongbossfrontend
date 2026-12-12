@@ -55,8 +55,7 @@ for (const [path, { title, description }] of Object.entries(pages)) {
   const url = SITE + path;
   const t = esc(title);
   const d = esc(description);
-  let html = base.replace(/<title>[^<]*<\/title>/, `<title>${t}</title>`);
-  html = setAttr(html, /(<meta name="title" content=")[^"]*"/, t);
+  let html = setAttr(base, /(<meta name="title" content=")[^"]*"/, t);
   html = setAttr(html, /(<meta name="description" content=")[^"]*"/, d);
   html = setAttr(html, /(<link rel="canonical" href=")[^"]*"/, url);
   html = setAttr(html, /(<meta property="og:url" content=")[^"]*"/, url);

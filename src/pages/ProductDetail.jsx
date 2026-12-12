@@ -280,13 +280,11 @@ export default function ProductDetail() {
     };
   }, [extendedDetails?.code]);
 
-  // Dynamic SEO meta updates
+  // Dynamic SEO meta description update (giữ nguyên document.title)
   useEffect(() => {
     if (extendedDetails) {
-      const seoTitle = productArticle?.seo?.title || `${extendedDetails.title} | Báo Giá & Thông Số Kỹ Thuật Chuẩn Boss Đà Nẵng`;
       const seoDesc = productArticle?.seo?.description || `${extendedDetails.title} (Mã: ${extendedDetails.code}). Giá: ${extendedDetails.price || "Liên hệ báo giá"}. Phân phối chính hãng Boss Đà Nẵng, bảo hành dài hạn, khảo sát tận nơi miễn phí.`;
 
-      document.title = seoTitle;
       let metaDesc = document.querySelector('meta[name="description"]');
       if (!metaDesc) {
         metaDesc = document.createElement("meta");
