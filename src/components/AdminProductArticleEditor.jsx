@@ -1605,39 +1605,6 @@ const AdminProductArticleEditor = React.forwardRef(function AdminProductArticleE
         </div>
       </div>
 
-      {/* Word Count & Stats Bar */}
-      <div className="editor-bottom-status-bar">
-        <div className="stats-left">
-          <span>
-            Số từ: <strong>{seoResults.wordCount}</strong> từ
-          </span>
-          <span className="dot">•</span>
-          <span>
-            Link SP:{" "}
-            <Link
-              to={`/san-pham/${getProductSlug({
-                title: activeArticle.productTitle,
-                code: activeArticle.productCode
-              })}`}
-              target="_blank"
-              style={{ color: "#004d32", fontWeight: 700, textDecoration: "underline" }}
-            >
-              https://danangdoor.com/san-pham/{getProductSlug({
-                title: activeArticle.productTitle,
-                code: activeArticle.productCode
-              })}
-            </Link>
-          </span>
-          <span className="dot">•</span>
-          <span>
-            Nội dung được lưu cùng nút <strong>Lưu Sản Phẩm</strong>
-          </span>
-        </div>
-        <div className="stats-right">
-          <span>💡 Mẹo: Nhấn Enter để xuống đoạn mới, Shift + Enter để xuống dòng nhẹ.</span>
-        </div>
-      </div>
-
       {/* 4. THƯ VIỆN ẢNH ĐÃ UPLOAD CHO SẢN PHẨM NÀY */}
       {activeArticle.uploadedImages && activeArticle.uploadedImages.length > 0 && (
         <div className="uploaded-gallery-shelf">
